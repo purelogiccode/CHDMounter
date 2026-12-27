@@ -150,4 +150,32 @@ public class BugReportSinkExtendedTests
 
         // No assertion needed - just verifying no exceptions
     }
+
+    [Fact]
+    public void FuseLoopEnodevMessageIsExpectedEnvironmentMessage()
+    {
+        Assert.True(BugReportSink.IsExpectedEnvironmentMessage("fuse_loop failed with -19"));
+    }
+
+    [Fact]
+    public void OtherFuseLoopFailureIsNotExpectedEnvironmentMessage()
+    {
+        Assert.False(BugReportSink.IsExpectedEnvironmentMessage("fuse_loop failed with -5"));
+    }
+
+    [Fact]
+    public void UnrelatedErrorMessageIsNotExpectedEnvironmentMessage()
+    {
+        Assert.False(BugReportSink.IsExpectedEnvironmentMessage("Object reference not set to an instance of an object"));
+    }
+
+    [Fact]
+    public void EmitFuseLoopEnodevMessageDoesNotThrow()
+    {
+        var sink = new BugReportSink();
+        var logEvent = CreateLogEvent(LogEventLevel.Error, message: "fuse_loop failed with -19");
+
+        var exception = Record.Exception(() => sink.Emit(logEvent));
+        Assert.Null(exception);
+    }
 }

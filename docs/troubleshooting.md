@@ -37,6 +37,15 @@ The FUSE 3 library is missing. On Linux install it with your package manager (fo
 `sudo apt install libfuse3-3 fuse3`) and make sure `/dev/fuse` exists (`sudo modprobe fuse`).
 On macOS install [macFUSE](https://macfuse.io).
 
+## Mount fails immediately with "FUSE mount failed" (Linux / macOS)
+
+The FUSE library is installed but the mount session could not start. On macOS this usually means
+macFUSE is not compatible with the current macOS release or its file system extension is
+disabled: install a current macFUSE release and enable macFUSE under **System Settings → General →
+Login Items & Extensions → File System Extensions**, then try again. On Linux make sure `/dev/fuse`
+is accessible to your user. These are environment issues, so they are shown in the log pane
+without filing a bug report.
+
 ## Mount fails with "No available drive letter"
 
 All drive letters are in use, or the chosen letter is reserved by another process (drives mounted

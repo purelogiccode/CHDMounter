@@ -251,7 +251,21 @@ internal sealed class FuseMountService : IMountService
         }
 
         if (!IsMounted)
-            throw new IOException($"FUSE mount failed at {mountPoint} (exit code {FileSystemExitCode}).");
+            throw new IOException(
+                $"FUSE mount failed at {mountPoint} (exit code {FileSystemExitCode}). {BuildFailureGuidance()}");
+    }
+
+    /// <summary>
+    ///     Gets platform-specific guidance for a failed FUSE session. The message is shown as a
+    ///     user error, so it must contain "FUSE" to stay classified as an environment failure.
+    /// </summary>
+    internal static string BuildFailureGuidance()
+    {
+        return OperatingSystem.IsMacOS()
+            ? "On macOS, make sure a macFUSE version compatible with this macOS release is installed and its " +
+              "file system extension is enabled in System Settings > General > Login Items & Extensions > " +
+              "File System Extensions, then try again."
+            : "On Linux, make sure libfuse3 is installed and /dev/fuse is accessible, then try again.";
     }
 
     private int FileSystemExitCode { get; set; } = -1;
