@@ -57,7 +57,9 @@ jobs:
             rids: win-x64,win-arm64
           - os: ubuntu-latest
             rids: linux-x64,linux-arm64
-          - os: macos-latest
+          # macos-latest is arm64-only and frequently fails to acquire a hosted
+          # runner; macos-15-intel is the supported Intel macOS CI label.
+          - os: macos-15-intel
             rids: osx-x64,osx-arm64
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
