@@ -13,7 +13,6 @@
 [![Release date](https://img.shields.io/github/release-date/purelogiccode/CHDMounter)](https://github.com/purelogiccode/CHDMounter/releases)
 [![Downloads](https://img.shields.io/github/downloads/purelogiccode/CHDMounter/total)](https://github.com/purelogiccode/CHDMounter/releases)
 [![CI](https://github.com/purelogiccode/CHDMounter/actions/workflows/ci.yml/badge.svg)](https://github.com/purelogiccode/CHDMounter/actions/workflows/ci.yml)
-[![Release](https://github.com/purelogiccode/CHDMounter/actions/workflows/release.yml/badge.svg)](https://github.com/purelogiccode/CHDMounter/actions/workflows/release.yml)
 [![Docs build](https://github.com/purelogiccode/CHDMounter/actions/workflows/docs.yml/badge.svg)](https://github.com/purelogiccode/CHDMounter/actions/workflows/docs.yml)
 [![CodeQL](https://github.com/purelogiccode/CHDMounter/actions/workflows/codeql.yml/badge.svg)](https://github.com/purelogiccode/CHDMounter/actions/workflows/codeql.yml)
 [![Security Policy](https://img.shields.io/badge/security-policy-2ea44f)](SECURITY.md)
