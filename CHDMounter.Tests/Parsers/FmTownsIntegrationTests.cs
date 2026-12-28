@@ -7,14 +7,8 @@ using Xunit.Abstractions;
 
 namespace CHDMounter.Tests.Parsers;
 
-public class FmTownsIntegrationTests
+public class FmTownsIntegrationTests(ITestOutputHelper output)
 {
-    private readonly ITestOutputHelper _output;
-
-    public FmTownsIntegrationTests(ITestOutputHelper output)
-    {
-        _output = output;
-    }
 
     private static List<string> GetPaths()
     {
@@ -25,7 +19,7 @@ public class FmTownsIntegrationTests
     public void Iso9660ParserParsesFmTownsDisc()
     {
         var paths = GetPaths();
-        SequentialTestRunner.Run(_output, nameof(Iso9660ParserParsesFmTownsDisc), paths, static (path, output) =>
+        SequentialTestRunner.Run(output, nameof(Iso9660ParserParsesFmTownsDisc), paths, static (path, output) =>
         {
             var err = ChdFile.Open(path, out var chd);
             Assert.Equal(ChdError.Chderrnone, err);
@@ -73,7 +67,7 @@ public class FmTownsIntegrationTests
     public void FmTownsParserParsesFmTownsDisc()
     {
         var paths = GetPaths();
-        SequentialTestRunner.Run(_output, nameof(FmTownsParserParsesFmTownsDisc), paths, static (path, output) =>
+        SequentialTestRunner.Run(output, nameof(FmTownsParserParsesFmTownsDisc), paths, static (path, output) =>
         {
             var err = ChdFile.Open(path, out var chd);
             Assert.Equal(ChdError.Chderrnone, err);
@@ -112,7 +106,7 @@ public class FmTownsIntegrationTests
     public void GenericIso9660ParserParsesFmTownsDisc()
     {
         var paths = GetPaths();
-        SequentialTestRunner.Run(_output, nameof(GenericIso9660ParserParsesFmTownsDisc), paths, static (path, output) =>
+        SequentialTestRunner.Run(output, nameof(GenericIso9660ParserParsesFmTownsDisc), paths, static (path, output) =>
         {
             var err = ChdFile.Open(path, out var chd);
             Assert.Equal(ChdError.Chderrnone, err);
@@ -151,7 +145,7 @@ public class FmTownsIntegrationTests
     public void ChdContainerMountAndParseFmTownsDisc()
     {
         var paths = GetPaths();
-        SequentialTestRunner.Run(_output, nameof(ChdContainerMountAndParseFmTownsDisc), paths, static (path, output) =>
+        SequentialTestRunner.Run(output, nameof(ChdContainerMountAndParseFmTownsDisc), paths, static (path, output) =>
         {
             var container = new ChdContainer(path);
             try
@@ -186,7 +180,7 @@ public class FmTownsIntegrationTests
     public void ChdContainerCheckParseAndRead()
     {
         var paths = GetPaths();
-        SequentialTestRunner.Run(_output, nameof(ChdContainerCheckParseAndRead), paths, static (path, output) =>
+        SequentialTestRunner.Run(output, nameof(ChdContainerCheckParseAndRead), paths, static (path, output) =>
         {
             var container = new ChdContainer(path);
             try

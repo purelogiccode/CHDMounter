@@ -161,9 +161,14 @@ internal sealed class FuseMountService : IMountService
     {
         lock (_mountLock)
         {
-            if (!IsMounted) return;
+            var wasMounted = IsMounted;
+            if (!wasMounted && _fileSystem is null && _mountThread is null && _volume is null)
+                return;
 
-            _loggingService.Log($"Unmounting {MountPoint} (FUSE)...");
+            _loggingService.Log(wasMounted
+                ? $"Unmounting {MountPoint} (FUSE)..."
+                : "Cleaning up FUSE session resources after an external unmount...");
+
             try
             {
                 StopMount(disposeContainer: true);

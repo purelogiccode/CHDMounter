@@ -7,15 +7,15 @@
         <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
         <IsPackable>false</IsPackable>
         <IsTestProject>true</IsTestProject>
-        <AssemblyVersion>1.4.0</AssemblyVersion>
-        <FileVersion>1.4.0</FileVersion>
+        <AssemblyVersion>1.4.1</AssemblyVersion>
+        <FileVersion>1.4.1</FileVersion>
         <NeutralLanguage>en</NeutralLanguage>
         <Company>PureLogicCode.com</Company>
     </PropertyGroup>
 
     <ItemGroup>
         <PackageReference Include="CHDSharp" Version="1.7.10" />
-        <PackageReference Include="Meziantou.Analyzer" Version="3.0.363">
+        <PackageReference Include="Meziantou.Analyzer" Version="3.0.364">
             <PrivateAssets>all</PrivateAssets>
             <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
         </PackageReference>

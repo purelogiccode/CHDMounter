@@ -258,9 +258,13 @@ internal sealed class WinFspMountService : IMountService
     {
         lock (_mountLock)
         {
-            if (!IsMounted) return;
+            var wasMounted = IsMounted;
+            if (!wasMounted && _host is null && _currentFs is null && _volume is null)
+                return;
 
-            _loggingService.Log($"Unmounting {MountPoint} (WinFsp)...");
+            if (wasMounted)
+                _loggingService.Log($"Unmounting {MountPoint} (WinFsp)...");
+
             if (_host is not null)
                 try
                 {

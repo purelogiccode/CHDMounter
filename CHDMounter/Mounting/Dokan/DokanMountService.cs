@@ -153,8 +153,11 @@ internal sealed class DokanMountService : IMountService
                         _loggingService.Log($"Mounted at {MountPoint}.");
                         return;
                     }
-                    catch (Exception ex) when (candidates.Count > 1)
+                    catch (Exception ex)
                     {
+                        if (candidates.Count == 1)
+                            throw TranslateMountFailure(ex);
+
                         // The drive letter may be used by another volume (per-session
                         // drives can be invisible to DriveInfo.GetDrives()). Try the next one.
                         lastError = ex;
@@ -201,9 +204,13 @@ internal sealed class DokanMountService : IMountService
     {
         lock (_mountLock)
         {
-            if (!IsMounted) return;
+            var wasMounted = IsMounted;
+            if (!wasMounted && _dokanInstance is null && _dokan is null && _currentFs is null && _volume is null)
+                return;
 
-            _loggingService.Log($"Unmounting {MountPoint}...");
+            if (wasMounted)
+                _loggingService.Log($"Unmounting {MountPoint}...");
+
             if (_dokanInstance is not null)
                 try
                 {

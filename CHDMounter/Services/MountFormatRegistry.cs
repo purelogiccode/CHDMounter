@@ -20,7 +20,7 @@ internal sealed record MountFormatInfo(string DisplayName, ConsoleType ConsoleTy
 internal static class MountFormatRegistry
 {
     /// <summary>The command-line alias for the 2448-byte CUE/BIN mode.</summary>
-    internal const string CueBin2448Alias = "cuebin2448";
+    private const string CueBin2448Alias = "cuebin2448";
 
     /// <summary>The display name for the 2448-byte CUE/BIN mode.</summary>
     internal const string CueBin2448DisplayName = "CUE/BIN RAW 2448 (CD+G)";
@@ -56,18 +56,6 @@ internal static class MountFormatRegistry
 
         format = All.First(f => f.ConsoleType == consoleType && !f.IncludeSubchannel);
         return true;
-    }
-
-    /// <summary>
-    ///     Finds the format entry for a console type and subchannel option.
-    /// </summary>
-    /// <param name="consoleType">The parser-facing console type.</param>
-    /// <param name="includeSubchannel">Whether the 2448-byte CUE/BIN mode is requested.</param>
-    /// <returns>The matching format, or <see cref="Unknown" />.</returns>
-    internal static MountFormatInfo Find(ConsoleType consoleType, bool includeSubchannel)
-    {
-        return All.FirstOrDefault(f => f.ConsoleType == consoleType && f.IncludeSubchannel == includeSubchannel)
-               ?? Unknown;
     }
 
     private static IReadOnlyList<MountFormatInfo> BuildAll()

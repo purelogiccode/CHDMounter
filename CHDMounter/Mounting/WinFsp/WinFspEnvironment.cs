@@ -141,7 +141,7 @@ internal static class WinFspEnvironment
     ///     Finds the WinFsp bin directory from the registry (SxsDir or InstallDir value).
     /// </summary>
     /// <returns>The bin directory path, or <c>null</c> if WinFsp is not registered.</returns>
-    internal static string? FindWinFspBinDir()
+    private static string? FindWinFspBinDir()
     {
         using var key = Registry.LocalMachine.OpenSubKey(@"SOFTWARE\WOW6432Node\WinFsp")
                         ?? Registry.LocalMachine.OpenSubKey(@"SOFTWARE\WinFsp");

@@ -91,7 +91,7 @@
                 <TextBox Grid.Column="1" x:Name="ChdFolderTextBox" Margin="8,0"
                          VerticalAlignment="Center" MinWidth="280"
                          ToolTip="Path to the folder containing CHD disc images to test" />
-                <Button Grid.Column="2" x:Name="BrowseButton" Content="Browse..."
+                <Button Grid.Column="2" Content="Browse..."
                         Width="90" Click="BrowseButton_Click" Margin="0,0,12,0"
                         ToolTip="Browse for a folder containing CHD disc images" />
 

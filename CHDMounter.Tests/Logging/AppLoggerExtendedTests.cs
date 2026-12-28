@@ -60,7 +60,7 @@ public class AppLoggerExtendedTests
         {
             AppLogger.Initialize(tempPath);
             AppLogger.CloseAndFlush();
-            var exception = Record.Exception(() => AppLogger.CloseAndFlush());
+            var exception = Record.Exception(AppLogger.CloseAndFlush);
             Assert.Null(exception);
         }
         finally
@@ -73,7 +73,7 @@ public class AppLoggerExtendedTests
     public void CloseAndFlushDoesNotThrowWhenNotInitialized()
     {
         // CloseAndFlush should be safe even if not initialized
-        var exception = Record.Exception(() => AppLogger.CloseAndFlush());
+        var exception = Record.Exception(AppLogger.CloseAndFlush);
         Assert.Null(exception);
     }
 

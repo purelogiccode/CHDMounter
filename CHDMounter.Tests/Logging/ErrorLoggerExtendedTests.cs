@@ -51,7 +51,7 @@ public class ErrorLoggerExtendedTests
     public void InitializeGlobalExceptionHandlersCanBeCalledTwice()
     {
         ErrorLogger.InitializeGlobalExceptionHandlers();
-        var exception = Record.Exception(() => ErrorLogger.InitializeGlobalExceptionHandlers());
+        var exception = Record.Exception(ErrorLogger.InitializeGlobalExceptionHandlers);
         Assert.Null(exception);
     }
 

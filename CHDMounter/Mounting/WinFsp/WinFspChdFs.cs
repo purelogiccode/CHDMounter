@@ -66,7 +66,7 @@ internal sealed class ChdFs : FileSystemBase, IDisposable, IAsyncDisposable
             fsHost.PassQueryDirectoryPattern = true;
             fsHost.MaxComponentLength = 255;
             fsHost.SectorSize = 2048;
-            fsHost.FileSystemName = _volume.VolumeName;
+            fsHost.FileSystemName = "CHDFS";
             fsHost.VolumeCreationTime = DateTimeToFileTimeUtc(_volumeCreationTime);
             fsHost.VolumeSerialNumber = (uint)Environment.TickCount;
         }
@@ -113,6 +113,9 @@ internal sealed class ChdFs : FileSystemBase, IDisposable, IAsyncDisposable
 
         if (FileNode is not FileEntry entry)
             return STATUS_INVALID_HANDLE;
+
+        if (Length > int.MaxValue)
+            return STATUS_INVALID_PARAMETER;
 
         var readBuffer = ArrayPool<byte>.Shared.Rent((int)Length);
         try
@@ -254,6 +257,7 @@ internal sealed class ChdFs : FileSystemBase, IDisposable, IAsyncDisposable
         VolumeInfo = default;
         VolumeInfo.TotalSize = _volume.VolumeSize;
         VolumeInfo.FreeSize = 0;
+        VolumeInfo.SetVolumeLabel(_volume.VolumeName);
         return STATUS_SUCCESS;
     }
 

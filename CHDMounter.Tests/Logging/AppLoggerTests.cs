@@ -24,7 +24,7 @@ public class AppLoggerTests
     [Fact]
     public void CloseAndFlushDoesNotThrow()
     {
-        var exception = Record.Exception(() => AppLogger.CloseAndFlush());
+        var exception = Record.Exception(AppLogger.CloseAndFlush);
         Assert.Null(exception);
     }
 }

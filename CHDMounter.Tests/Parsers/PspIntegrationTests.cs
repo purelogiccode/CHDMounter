@@ -8,14 +8,8 @@ using Xunit.Abstractions;
 
 namespace CHDMounter.Tests.Parsers;
 
-public class PspIntegrationTests
+public class PspIntegrationTests(ITestOutputHelper output)
 {
-    private readonly ITestOutputHelper _output;
-
-    public PspIntegrationTests(ITestOutputHelper output)
-    {
-        _output = output;
-    }
 
     private static List<string> GetPaths()
     {
@@ -27,7 +21,7 @@ public class PspIntegrationTests
     public void Iso9660ParserParsesPspDisc()
     {
         var paths = GetPaths();
-        SequentialTestRunner.Run(_output, nameof(Iso9660ParserParsesPspDisc), paths, static (path, output) =>
+        SequentialTestRunner.Run(output, nameof(Iso9660ParserParsesPspDisc), paths, static (path, output) =>
         {
             var err = ChdFile.Open(path, out var chd);
             Assert.Equal(ChdError.Chderrnone, err);
@@ -84,7 +78,7 @@ public class PspIntegrationTests
     public void PspParserParsesPspDisc()
     {
         var paths = GetPaths();
-        SequentialTestRunner.Run(_output, nameof(PspParserParsesPspDisc), paths, static (path, output) =>
+        SequentialTestRunner.Run(output, nameof(PspParserParsesPspDisc), paths, static (path, output) =>
         {
             var err = ChdFile.Open(path, out var chd);
             Assert.Equal(ChdError.Chderrnone, err);
@@ -135,7 +129,7 @@ public class PspIntegrationTests
     public void ChdContainerMountAndParsePspDisc()
     {
         var paths = GetPaths();
-        SequentialTestRunner.Run(_output, nameof(ChdContainerMountAndParsePspDisc), paths, static (path, output) =>
+        SequentialTestRunner.Run(output, nameof(ChdContainerMountAndParsePspDisc), paths, static (path, output) =>
         {
             var container = new ChdContainer(path);
             try

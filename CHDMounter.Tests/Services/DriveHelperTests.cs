@@ -70,7 +70,7 @@ public class DriveHelperTests
         var drives = DriveInfo.GetDrives().Select(d => d.Name[0]).ToHashSet();
         var letters = DriveHelper.GetAvailableDriveLetters().Select(l => l[0]).ToList();
 
-        Assert.DoesNotContain(letters, l => drives.Contains(l));
+        Assert.DoesNotContain(letters, drives.Contains);
     }
 
     [Fact]

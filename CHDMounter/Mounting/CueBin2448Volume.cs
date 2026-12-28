@@ -84,9 +84,6 @@ internal sealed class CueBin2448Volume : IDiscVolume
     public ulong VolumeSize => _binSize;
 
     /// <inheritdoc />
-    public IReadOnlyList<FileEntry> Entries => _entries;
-
-    /// <inheritdoc />
     public FileEntry? FindFile(string path)
     {
         var key = MakeEntryKey(path);
@@ -145,7 +142,7 @@ internal sealed class CueBin2448Volume : IDiscVolume
         var openError = ChdFile.Open(chdPath, out var chd, CancellationToken.None);
         if (openError != ChdError.Chderrnone || chd is null)
         {
-            error = $"CHDSharp failed to open the file: {openError} ({ChdErrorExtensions.GetMessage(openError)})";
+            error = $"CHDSharp failed to open the file: {openError} ({openError.GetMessage()})";
             return false;
         }
 

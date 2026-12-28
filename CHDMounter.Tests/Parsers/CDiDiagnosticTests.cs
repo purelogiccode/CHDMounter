@@ -6,14 +6,8 @@ using Xunit.Abstractions;
 
 namespace CHDMounter.Tests.Parsers;
 
-public class CDiDiagnosticTests
+public class CDiDiagnosticTests(ITestOutputHelper output)
 {
-    private readonly ITestOutputHelper _output;
-
-    public CDiDiagnosticTests(ITestOutputHelper output)
-    {
-        _output = output;
-    }
 
     [Fact]
     public void DiagnosticCdiReadyDisc()
@@ -28,13 +22,13 @@ public class CDiDiagnosticTests
 
         try
         {
-            _output.WriteLine($"UnitBytes={chd.UnitBytes} HunkBytes={chd.HunkBytes}");
+            output.WriteLine($"UnitBytes={chd.UnitBytes} HunkBytes={chd.HunkBytes}");
 
             var reader = new SectorReader(chd, chd.UnitBytes);
             Assert.NotEmpty(reader.Tracks);
 
             foreach (var t in reader.Tracks)
-                _output.WriteLine(
+                output.WriteLine(
                     $"  Track {t.Index}: {t.TrackType} data={t.IsDataTrack} frames={t.Frames} pregap={t.Pregap} startLba={t.StartLba} chdOffset={t.ChdOffset}");
 
             reader.Reset();
@@ -48,7 +42,7 @@ public class CDiDiagnosticTests
                     Assert.True(raw.Length > 0, $"Raw sector at LBA {lba} should not be empty");
                 }
 
-            _output.WriteLine($"Raw sectors read: {rawReadCount}/26");
+            output.WriteLine($"Raw sectors read: {rawReadCount}/26");
             Assert.True(rawReadCount > 0, "Should be able to read at least some raw sectors");
 
             var buf = new byte[2048];
@@ -58,10 +52,10 @@ public class CDiDiagnosticTests
                 {
                     cookedReadCount++;
                     var sig1 = Encoding.ASCII.GetString(buf, 1, 5);
-                    _output.WriteLine($"  LBA={lba,3}: type={buf[0]:X2} sig1='{sig1}'");
+                    output.WriteLine($"  LBA={lba,3}: type={buf[0]:X2} sig1='{sig1}'");
                 }
 
-            _output.WriteLine($"Cooked sectors read: {cookedReadCount}/26");
+            output.WriteLine($"Cooked sectors read: {cookedReadCount}/26");
 
             reader.Reset();
             var dataTrack = reader.Tracks.FirstOrDefault(static t => t.IsDataTrack);
@@ -73,7 +67,7 @@ public class CDiDiagnosticTests
             }
             else
             {
-                _output.WriteLine("No data track found (audio-only CDi-ready disc)");
+                output.WriteLine("No data track found (audio-only CDi-ready disc)");
             }
         }
         finally
@@ -96,26 +90,26 @@ public class CDiDiagnosticTests
         {
             if (!File.Exists(path)) continue;
 
-            _output.WriteLine($"=== {Path.GetFileName(path)} ===");
+            output.WriteLine($"=== {Path.GetFileName(path)} ===");
             var err = ChdFile.Open(path, out var chd);
             if (err != ChdError.Chderrnone || chd is null) continue;
 
             try
             {
-                _output.WriteLine($"UnitBytes={chd.UnitBytes} HunkBytes={chd.HunkBytes}");
+                output.WriteLine($"UnitBytes={chd.UnitBytes} HunkBytes={chd.HunkBytes}");
 
                 var reader = new SectorReader(chd, chd.UnitBytes);
-                _output.WriteLine($"Tracks: {reader.Tracks.Count}");
+                output.WriteLine($"Tracks: {reader.Tracks.Count}");
 
                 foreach (var t in reader.Tracks)
-                    _output.WriteLine(
+                    output.WriteLine(
                         $"  Track {t.Index}: {t.TrackType} data={t.IsDataTrack} frames={t.Frames} pregap={t.Pregap} startLba={t.StartLba} chdOffset={t.ChdOffset}");
 
                 reader.Reset();
                 var dataTrack = reader.Tracks.FirstOrDefault(static t => t.IsDataTrack);
                 if (dataTrack == null)
                 {
-                    _output.WriteLine("  No data track found!");
+                    output.WriteLine("  No data track found!");
                     continue;
                 }
 
@@ -130,7 +124,7 @@ public class CDiDiagnosticTests
                     var sig1 = Encoding.ASCII.GetString(buf, 1, 5);
                     var sig2 = Encoding.ASCII.GetString(buf, 0, 5);
                     if (offset < 30 || sig1 is "CD-I " or "CD001" || sig2 is "CD001")
-                        _output.WriteLine(
+                        output.WriteLine(
                             $"  LBA={lba} (offset {offset}): type={buf[0]:X2} sig1='{sig1}' sig2='{sig2}'");
                 }
             }
@@ -158,31 +152,31 @@ public class CDiDiagnosticTests
 
             anyTested = true;
 
-            _output.WriteLine($"=== {Path.GetFileName(path)} ===");
+            output.WriteLine($"=== {Path.GetFileName(path)} ===");
             var err = ChdFile.Open(path, out var chd);
             Assert.Equal(ChdError.Chderrnone, err);
             Assert.NotNull(chd);
 
             try
             {
-                _output.WriteLine($"UnitBytes={chd.UnitBytes} HunkBytes={chd.HunkBytes}");
+                output.WriteLine($"UnitBytes={chd.UnitBytes} HunkBytes={chd.HunkBytes}");
 
                 var reader = new SectorReader(chd, chd.UnitBytes);
                 Assert.NotEmpty(reader.Tracks);
 
                 foreach (var t in reader.Tracks)
-                    _output.WriteLine(
+                    output.WriteLine(
                         $"  Track {t.Index}: {t.TrackType} data={t.IsDataTrack} frames={t.Frames} pregap={t.Pregap} startLba={t.StartLba} chdOffset={t.ChdOffset}");
 
                 reader.Reset();
                 var dataTrack = reader.Tracks.FirstOrDefault(static t => t.IsDataTrack);
                 if (dataTrack is null)
                 {
-                    _output.WriteLine("No data track found (audio-only disc)");
+                    output.WriteLine("No data track found (audio-only disc)");
                     continue;
                 }
 
-                _output.WriteLine(
+                output.WriteLine(
                     $"Data track: {dataTrack.Index} type={dataTrack.TrackType} startLba={dataTrack.StartLba} frames={dataTrack.Frames} pregap={dataTrack.Pregap}");
 
                 var rawReadCount = 0;
@@ -193,7 +187,7 @@ public class CDiDiagnosticTests
                         Assert.NotNull(raw);
                     }
 
-                _output.WriteLine($"Raw sectors read: {rawReadCount}/30");
+                output.WriteLine($"Raw sectors read: {rawReadCount}/30");
                 Assert.True(rawReadCount > 0, "Should be able to read at least some raw sectors");
 
                 reader.Reset();
@@ -208,17 +202,17 @@ public class CDiDiagnosticTests
                     {
                         cookedReadCount++;
                         var sig1 = Encoding.ASCII.GetString(buf, 1, 5);
-                        _output.WriteLine($"  LBA={lba} off={offset}: type={buf[0]:X2} sig1='{sig1}'");
+                        output.WriteLine($"  LBA={lba} off={offset}: type={buf[0]:X2} sig1='{sig1}'");
                     }
                 }
 
-                _output.WriteLine($"Cooked sectors read: {cookedReadCount}/30");
+                output.WriteLine($"Cooked sectors read: {cookedReadCount}/30");
 
                 reader.Reset();
                 var root = new FsNode();
                 var parser = new CDiFsParser(reader);
                 var ok = parser.Parse(root, dataTrack);
-                _output.WriteLine($"CDiFsParser result: {ok}, children: {root.Children.Count}");
+                output.WriteLine($"CDiFsParser result: {ok}, children: {root.Children.Count}");
                 Assert.True(ok, "CDiFsParser should parse the data track successfully");
                 Assert.NotEmpty(root.Children);
             }
@@ -229,6 +223,6 @@ public class CDiDiagnosticTests
         }
 
         if (!anyTested)
-            _output.WriteLine("No music CDi CHD files found at expected paths — test skipped");
+            output.WriteLine("No music CDi CHD files found at expected paths — test skipped");
     }
 }

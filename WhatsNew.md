@@ -1,5 +1,61 @@
 # What's New
 
+## 1.4.1
+
+### Fixed
+
+- **FUSE mount failures on macOS no longer flood the bug tracker** - LibFuseSharp 1.0.2 treats
+  `fuse_loop` returning `-ENODEV` before the FUSE `init` callback as an environment-level
+  mount-start failure and logs it at Information level instead of Error. CHDMounter shows
+  platform-specific guidance for failed FUSE sessions (macFUSE version and file system
+  extension enablement on macOS; `libfuse3` and `/dev/fuse` on Linux).
+- **Mount cleanup after external unmounts** - unmounting a FUSE volume externally (Finder
+  eject or `umount`) now releases the parsed container and session resources instead of
+  leaking them; `MountService.Unmount` cleans every backend and mount status queries no
+  longer block the UI while a mount is in progress.
+- **WinFsp volume reporting** - WinFsp drives now report the `CHDFS` file system name and the
+  disc volume label via `GetVolumeInfo` instead of using the label as the file system name.
+- **Automatic mount-point names** - folder names derived from CHD file names cannot escape the
+  mounts directory (`.`, `..`, trailing dots/spaces) and avoid reserved Windows device names
+  such as `CON`.
+- **Tester cancellation** - cancelling a batch test now stops cleanly and is logged at
+  Information level instead of being recorded as a failed test and a warning bug report.
+- **Console logging and UI state** - `LogTextWriter` no longer disposes the process console
+  writer; messages containing braces are logged verbatim by `LoggingService`; the Mount button
+  is revalidated after failures/unmounts; repeated window-close requests cannot bypass the
+  unmount cleanup.
+- **Settings and mount failures** - unknown persisted mount backend values fall back to Dokan
+  on Windows and FUSE on Linux/macOS, and Dokan single-candidate mount failures are translated
+  consistently.
+- **Update checks** - version tags with a `v` prefix or pre-release/build suffix are handled
+  safely.
+- **Input hardening** - WinFsp reads reject oversized lengths and Dokan/FUSE reads reject
+  negative offsets; screenshot path resolution handles a missing process path.
+
+### Changed
+
+- NuGet dependencies updated: Avalonia 12.2.2, CHDSharp 1.7.10, LibFuseSharp 1.0.2,
+  Meziantou.Analyzer 3.0.364, Microsoft.NET.Test.Sdk 18.13.0, QuestPDF 2026.9.2, Serilog
+  4.4.2, Serilog.Sinks.Debug 3.0.1, Serilog.Sinks.File 8.0.0,
+  System.Security.Cryptography.ProtectedData 11.0.1, winfsp.net 2.2.26323,
+  xunit.runner.visualstudio 4.0.2 and coverlet.collector 10.1.1.
+- README, troubleshooting and documentation updated for the current dependencies and the
+  FUSE/macOS mount guidance.
+
+### Bundles
+
+| Bundle | Platform | Architecture |
+|--------|----------|--------------|
+| `release_1.4.1_win-x64.zip` | Windows | x64 |
+| `release_1.4.1_win-arm64.zip` | Windows | ARM64 |
+| `release_1.4.1_linux-x64.zip` | Linux | x64 |
+| `release_1.4.1_linux-arm64.zip` | Linux | ARM64 |
+| `release_1.4.1_osx-x64.zip` | macOS | Intel |
+| `release_1.4.1_osx-arm64.zip` | macOS | Apple silicon |
+
+Every bundle contains `CHDMounter` (`CHDMounter.exe` on Windows), `LICENSE.txt`, `README.md` and
+`WhatsNew.md`, and requires the **.NET 10 runtime**.
+
 ## 1.4.0
 
 ### Added

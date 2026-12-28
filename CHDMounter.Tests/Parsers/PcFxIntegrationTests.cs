@@ -7,14 +7,8 @@ using Xunit.Abstractions;
 
 namespace CHDMounter.Tests.Parsers;
 
-public class PcFxIntegrationTests
+public class PcFxIntegrationTests(ITestOutputHelper output)
 {
-    private readonly ITestOutputHelper _output;
-
-    public PcFxIntegrationTests(ITestOutputHelper output)
-    {
-        _output = output;
-    }
 
     private static List<string> GetPaths()
     {
@@ -25,7 +19,7 @@ public class PcFxIntegrationTests
     public void Iso9660ParserParsesPcFxDisc()
     {
         var paths = GetPaths();
-        SequentialTestRunner.Run(_output, nameof(Iso9660ParserParsesPcFxDisc), paths, static (path, output) =>
+        SequentialTestRunner.Run(output, nameof(Iso9660ParserParsesPcFxDisc), paths, static (path, output) =>
         {
             var err = ChdFile.Open(path, out var chd);
             Assert.Equal(ChdError.Chderrnone, err);
@@ -76,7 +70,7 @@ public class PcFxIntegrationTests
     public void PcFxParserParsesDisc()
     {
         var paths = GetPaths();
-        SequentialTestRunner.Run(_output, nameof(PcFxParserParsesDisc), paths, static (path, output) =>
+        SequentialTestRunner.Run(output, nameof(PcFxParserParsesDisc), paths, static (path, output) =>
         {
             var err = ChdFile.Open(path, out var chd);
             Assert.Equal(ChdError.Chderrnone, err);
@@ -115,7 +109,7 @@ public class PcFxIntegrationTests
     public void ChdContainerMountAndParsePcFxDisc()
     {
         var paths = GetPaths();
-        SequentialTestRunner.Run(_output, nameof(ChdContainerMountAndParsePcFxDisc), paths, static (path, output) =>
+        SequentialTestRunner.Run(output, nameof(ChdContainerMountAndParsePcFxDisc), paths, static (path, output) =>
         {
             var container = new ChdContainer(path);
             try
@@ -150,7 +144,7 @@ public class PcFxIntegrationTests
     public void ChdContainerCheckParseAndRead()
     {
         var paths = GetPaths();
-        SequentialTestRunner.Run(_output, nameof(ChdContainerCheckParseAndRead), paths, static (path, output) =>
+        SequentialTestRunner.Run(output, nameof(ChdContainerCheckParseAndRead), paths, static (path, output) =>
         {
             var container = new ChdContainer(path);
             try

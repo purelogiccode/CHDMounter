@@ -10,7 +10,7 @@ namespace Tester.Services;
 /// <summary>
 ///     Exports CHD parsing test results to a PDF report using QuestPDF.
 /// </summary>
-internal sealed class PdfExportService
+internal static class PdfExportService
 {
     static PdfExportService()
     {

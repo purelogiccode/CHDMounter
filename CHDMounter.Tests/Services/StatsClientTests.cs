@@ -96,7 +96,7 @@ public class StatsClientTests
     [Fact]
     public void SendStatsDoesNotThrow()
     {
-        var exception = Record.Exception(() => StatsClient.SendStats());
+        var exception = Record.Exception(StatsClient.SendStats);
         Assert.Null(exception);
     }
 
@@ -105,7 +105,7 @@ public class StatsClientTests
     {
         // The second call should be ignored due to Interlocked guard
         StatsClient.SendStats();
-        var exception = Record.Exception(() => StatsClient.SendStats());
+        var exception = Record.Exception(StatsClient.SendStats);
         Assert.Null(exception);
     }
 }

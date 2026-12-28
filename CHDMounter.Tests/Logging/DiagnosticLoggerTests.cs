@@ -58,7 +58,7 @@ public class DiagnosticLoggerTests
     [Fact]
     public void CleanupOldLogsDoesNotThrowWhenNotInitialized()
     {
-        var exception = Record.Exception(() => DiagnosticLogger.CleanupOldLogs());
+        var exception = Record.Exception(DiagnosticLogger.CleanupOldLogs);
         Assert.Null(exception);
     }
 }

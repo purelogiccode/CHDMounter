@@ -6,14 +6,8 @@ using Xunit.Abstractions;
 
 namespace CHDMounter.Tests.Parsers;
 
-public class PcFxDiagnosticTests
+public class PcFxDiagnosticTests(ITestOutputHelper output)
 {
-    private readonly ITestOutputHelper _output;
-
-    public PcFxDiagnosticTests(ITestOutputHelper output)
-    {
-        _output = output;
-    }
 
     public static TheoryData<string, string> PcFxCompareChds => new()
     {
@@ -35,7 +29,7 @@ public class PcFxDiagnosticTests
     {
         if (!File.Exists(chdPath))
         {
-            _output.WriteLine($"SKIP: {chdPath} not found");
+            output.WriteLine($"SKIP: {chdPath} not found");
             return;
         }
 
@@ -45,33 +39,33 @@ public class PcFxDiagnosticTests
 
         try
         {
-            _output.WriteLine($"=== {label} ===");
-            _output.WriteLine($"  CHD: hunkSize={chd.HunkBytes}, unitBytes={chd.UnitBytes}");
+            output.WriteLine($"=== {label} ===");
+            output.WriteLine($"  CHD: hunkSize={chd.HunkBytes}, unitBytes={chd.UnitBytes}");
 
             foreach (var meta in chd.Metadata)
-                _output.WriteLine($"  Meta: tag='{meta.Tag}' text='{meta.GetText()}'");
+                output.WriteLine($"  Meta: tag='{meta.Tag}' text='{meta.GetText()}'");
 
             // ---- Test 1: Generic Iso9660Parser ----
             {
                 var reader = new SectorReader(chd, chd.UnitBytes);
                 foreach (var t in reader.Tracks)
-                    _output.WriteLine(
+                    output.WriteLine(
                         $"  Track[{t.Index}]: Type='{t.TrackType}' IsData={t.IsDataTrack} Frames={t.Frames} StartLba={t.StartLba} ChdOffset={t.ChdOffset} Pregap={t.Pregap}");
 
                 var track = reader.Tracks.FirstOrDefault(static t => t.IsDataTrack) ?? reader.Tracks.FirstOrDefault();
                 if (track == null)
                 {
-                    _output.WriteLine("  NO TRACK!");
+                    output.WriteLine("  NO TRACK!");
                     goto testPcfx;
                 }
 
-                _output.WriteLine(
+                output.WriteLine(
                     $"  Using track: Index={track.Index} StartLba={track.StartLba} Frames={track.Frames}");
 
                 var root = new FsNode();
                 var parser = new Iso9660Parser(reader);
                 var ok = parser.Parse(root, track);
-                _output.WriteLine(
+                output.WriteLine(
                     $"  Iso9660Parser: {(ok ? "OK" : "FAILED")} SectorHeaderOffset={reader.SectorHeaderOffset} SyncOffset={reader.SyncOffset}");
 
                 if (ok)
@@ -79,7 +73,7 @@ public class PcFxDiagnosticTests
                     int files = 0, dirs = 0;
                     ulong maxSize = 0;
                     Walk(root, ref files, ref dirs, ref maxSize);
-                    _output.WriteLine($"  Iso9660Parser tree: {files} files, {dirs} dirs");
+                    output.WriteLine($"  Iso9660Parser tree: {files} files, {dirs} dirs");
                 }
                 else
                 {
@@ -92,24 +86,24 @@ public class PcFxDiagnosticTests
             {
                 var reader2 = new SectorReader(chd, chd.UnitBytes);
                 foreach (var t in reader2.Tracks)
-                    _output.WriteLine(
+                    output.WriteLine(
                         $"  Track[{t.Index}]: Type='{t.TrackType}' IsData={t.IsDataTrack} Frames={t.Frames} StartLba={t.StartLba} ChdOffset={t.ChdOffset} Pregap={t.Pregap}");
 
                 var track2 = reader2.Tracks.FirstOrDefault(static t => t.IsDataTrack) ??
                              reader2.Tracks.FirstOrDefault();
                 if (track2 == null)
                 {
-                    _output.WriteLine("  PcFxIso: NO TRACK!");
+                    output.WriteLine("  PcFxIso: NO TRACK!");
                     return;
                 }
 
-                _output.WriteLine(
+                output.WriteLine(
                     $"  PcFxIso using track: Index={track2.Index} StartLba={track2.StartLba} Frames={track2.Frames}");
 
                 var root2 = new FsNode();
                 var pcfxParser = new PcFxIsoParser(reader2);
                 var ok2 = pcfxParser.Parse(root2, track2);
-                _output.WriteLine(
+                output.WriteLine(
                     $"  PcFxIsoParser: {(ok2 ? "OK" : "FAILED")} SectorHeaderOffset={reader2.SectorHeaderOffset} SyncOffset={reader2.SyncOffset}");
 
                 if (ok2)
@@ -117,7 +111,7 @@ public class PcFxDiagnosticTests
                     int files = 0, dirs = 0;
                     ulong maxSize = 0;
                     Walk(root2, ref files, ref dirs, ref maxSize);
-                    _output.WriteLine($"  PcFxIsoParser tree: {files} files, {dirs} dirs");
+                    output.WriteLine($"  PcFxIsoParser tree: {files} files, {dirs} dirs");
                 }
                 else
                 {
@@ -140,7 +134,7 @@ public class PcFxDiagnosticTests
         var lastHunk = 0xFFFFFFFF;
         var endFrame = track.ChdOffset + Math.Min(track.Frames, 500u);
 
-        _output.WriteLine($"  Scanning sectors {track.ChdOffset}..{endFrame - 1} for CD001/CDROM...");
+        output.WriteLine($"  Scanning sectors {track.ChdOffset}..{endFrame - 1} for CD001/CDROM...");
         for (var frame = track.ChdOffset; frame < endFrame && found < 5; frame++)
         {
             var h = frame / sectorsPerHunk;
@@ -174,7 +168,7 @@ public class PcFxDiagnosticTests
                     {
                         var msf =
                             $"{hunkBuf[secOff + off + 12]:X2}:{hunkBuf[secOff + off + 13]:X2}:{hunkBuf[secOff + off + 14]:X2}";
-                        _output.WriteLine(
+                        output.WriteLine(
                             $"    RAW CD001 at frame={frame} offsetInSector={off} MSF={msf} typeByte={hunkBuf[secOff + off]:X2}");
                         found++;
                         if (found >= 3) break;
@@ -194,13 +188,13 @@ public class PcFxDiagnosticTests
 
                 if (rawOk)
                 {
-                    _output.WriteLine($"    COOKED CD001 at frame={frame} typeByte={hunkBuf[secOff]:X2}");
+                    output.WriteLine($"    COOKED CD001 at frame={frame} typeByte={hunkBuf[secOff]:X2}");
                     found++;
                 }
             }
         }
 
-        if (found == 0) _output.WriteLine("    CD001 NOT FOUND in first 500 frames");
+        if (found == 0) output.WriteLine("    CD001 NOT FOUND in first 500 frames");
     }
 
     private void DumpSectorOffsets(ChdFile chd, TrackInfo track)
@@ -212,7 +206,7 @@ public class PcFxDiagnosticTests
         var hunkBuf = new byte[chd.HunkBytes];
         var endFrame = track.ChdOffset + Math.Min(track.Frames, 500u);
 
-        _output.WriteLine($"  PcFxIso scan sectors {track.ChdOffset}..{endFrame - 1} for PVD...");
+        output.WriteLine($"  PcFxIso scan sectors {track.ChdOffset}..{endFrame - 1} for PVD...");
 
         // Simulate what PcFxIsoParser does: check sectors at trackStart + [16, 17, 166, 167]
         // but with correct sector header offset applied
@@ -263,7 +257,7 @@ public class PcFxDiagnosticTests
 
                     var volId = new string(volChars).Trim();
 
-                    _output.WriteLine(
+                    output.WriteLine(
                         $"    FOUND {(rawMatch ? "CD001" : "CDROM")} at LBA={lba} dataOff={dataOff} typeByte={typeByte:X2} volId='{volId}'");
                     found++;
                 }
@@ -277,7 +271,7 @@ public class PcFxDiagnosticTests
                         hunkBuf[secOff + i + 4] == cd001[3] &&
                         hunkBuf[secOff + i + 5] == cd001[4])
                     {
-                        _output.WriteLine(
+                        output.WriteLine(
                             $"    BYTE-OFFSET CD001 at LBA={lba} dataOff={dataOff} byteOfs={i} typeByte={hunkBuf[secOff + i]:X2}");
                         found++;
                     }
@@ -288,15 +282,15 @@ public class PcFxDiagnosticTests
                         hunkBuf[secOff + i + 11] == cdrom[2] &&
                         hunkBuf[secOff + i + 12] == cdrom[3] &&
                         hunkBuf[secOff + i + 13] == cdrom[4])
-                        _output.WriteLine($"    BYTE-OFFSET CDROM at LBA={lba} dataOff={dataOff} byteOfs={i}");
+                        output.WriteLine($"    BYTE-OFFSET CDROM at LBA={lba} dataOff={dataOff} byteOfs={i}");
                 }
             }
         }
 
-        if (found == 0) _output.WriteLine("    NO PVD found at any expected location");
+        if (found == 0) output.WriteLine("    NO PVD found at any expected location");
 
         // Raw hex dump of key sectors: pregap start, PVD location
-        _output.WriteLine("  Raw hex dump at pregap boundaries:");
+        output.WriteLine("  Raw hex dump at pregap boundaries:");
         var dumpFrames = new List<uint>();
         foreach (var rel in new uint[] { 0, 16, track.Pregap, track.Pregap + 16, track.Pregap + 17 })
             if (track.ChdOffset + rel < endFrame)
@@ -314,17 +308,17 @@ public class PcFxDiagnosticTests
 
             var hex = Convert.ToHexString(hunkBuf, baseOff, maxLen);
             var modeByte = baseOff + 15 < hunkBuf.Length ? hunkBuf[baseOff + 15] : (byte)0;
-            _output.WriteLine($"    Frame={frame} rel={frame - track.ChdOffset} hunk={h} mode={modeByte:X2}:");
+            output.WriteLine($"    Frame={frame} rel={frame - track.ChdOffset} hunk={h} mode={modeByte:X2}:");
             for (var row = 0; row < Math.Min(8, (maxLen + 15) / 16); row++)
             {
                 var rowOff = row * 16;
                 var rowHex = hex.Substring(rowOff * 2, Math.Min(32, (maxLen - rowOff) * 2));
-                _output.WriteLine($"      {rowOff:X3}: {rowHex}");
+                output.WriteLine($"      {rowOff:X3}: {rowHex}");
             }
         }
 
         // Try reading several sectors directly with ReadSector to test offset detection
-        _output.WriteLine("  Testing ReadSector at LBAs 0, 16, 166, trackStart+0, trackStart+16:");
+        output.WriteLine("  Testing ReadSector at LBAs 0, 16, 166, trackStart+0, trackStart+16:");
         var reader = new SectorReader(chd, chd.UnitBytes);
         reader.SetTrack(track, true);
         foreach (var testLba in new uint[] { 0, 16, 166, track.StartLba, track.StartLba + 16 })
@@ -333,12 +327,12 @@ public class PcFxDiagnosticTests
             if (reader.ReadSector(testLba, buf))
             {
                 var iso = buf[1] == 'C' && buf[2] == 'D' && buf[3] == '0' && buf[4] == '0' && buf[5] == '1';
-                _output.WriteLine(
+                output.WriteLine(
                     $"    ReadSector(lba={testLba}) OK isoCD001={iso} firstBytes={buf[0]:X2} {buf[1]:X2} {buf[2]:X2} {buf[3]:X2} {buf[4]:X2} {buf[5]:X2}");
             }
             else
             {
-                _output.WriteLine($"    ReadSector(lba={testLba}) FAILED");
+                output.WriteLine($"    ReadSector(lba={testLba}) FAILED");
             }
         }
     }

@@ -45,16 +45,6 @@ internal static class Dialogs
         Dispatcher.UIThread.Post(() => _ = ConfirmLaterAsync(title, message, onConfirmed, yesText, noText));
     }
 
-    /// <summary>
-    ///     Shows a modal information dialog with a single OK button.
-    /// </summary>
-    /// <param name="title">The dialog title.</param>
-    /// <param name="message">The message to display.</param>
-    internal static void Info(string title, string message)
-    {
-        Dispatcher.UIThread.Post(() => _ = ShowAsync(title, message, "OK", null));
-    }
-
     private static async Task ConfirmLaterAsync(string title, string message, Action onConfirmed,
         string yesText, string noText)
     {

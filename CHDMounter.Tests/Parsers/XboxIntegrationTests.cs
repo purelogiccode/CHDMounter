@@ -6,14 +6,8 @@ using Xunit.Abstractions;
 
 namespace CHDMounter.Tests.Parsers;
 
-public class XboxIntegrationTests
+public class XboxIntegrationTests(ITestOutputHelper output)
 {
-    private readonly ITestOutputHelper _output;
-
-    public XboxIntegrationTests(ITestOutputHelper output)
-    {
-        _output = output;
-    }
 
     private static List<string> GetXboxPaths()
     {
@@ -31,7 +25,7 @@ public class XboxIntegrationTests
     public void XdvdfsParserParsesXboxDisc()
     {
         var paths = GetXboxPaths();
-        SequentialTestRunner.Run(_output, nameof(XdvdfsParserParsesXboxDisc), paths, static (path, output) =>
+        SequentialTestRunner.Run(output, nameof(XdvdfsParserParsesXboxDisc), paths, static (path, output) =>
         {
             var err = ChdFile.Open(path, out var chd);
             Assert.Equal(ChdError.Chderrnone, err);
@@ -103,7 +97,7 @@ public class XboxIntegrationTests
     public void XdvdfsAndUdfParserParsesXbox360Disc()
     {
         var paths = GetXbox360Paths();
-        SequentialTestRunner.Run(_output, nameof(XdvdfsAndUdfParserParsesXbox360Disc), paths, static (path, output) =>
+        SequentialTestRunner.Run(output, nameof(XdvdfsAndUdfParserParsesXbox360Disc), paths, static (path, output) =>
         {
             var err = ChdFile.Open(path, out var chd);
             Assert.Equal(ChdError.Chderrnone, err);

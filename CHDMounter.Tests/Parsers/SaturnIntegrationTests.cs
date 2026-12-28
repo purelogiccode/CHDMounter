@@ -7,14 +7,8 @@ using Xunit.Abstractions;
 
 namespace CHDMounter.Tests.Parsers;
 
-public class SaturnIntegrationTests
+public class SaturnIntegrationTests(ITestOutputHelper output)
 {
-    private readonly ITestOutputHelper _output;
-
-    public SaturnIntegrationTests(ITestOutputHelper output)
-    {
-        _output = output;
-    }
 
     private static List<string> GetPaths()
     {
@@ -25,7 +19,7 @@ public class SaturnIntegrationTests
     public void Iso9660ParserParsesSaturnDisc()
     {
         var paths = GetPaths();
-        SequentialTestRunner.Run(_output, nameof(Iso9660ParserParsesSaturnDisc), paths, static (path, output) =>
+        SequentialTestRunner.Run(output, nameof(Iso9660ParserParsesSaturnDisc), paths, static (path, output) =>
         {
             var err = ChdFile.Open(path, out var chd);
             Assert.Equal(ChdError.Chderrnone, err);
@@ -72,7 +66,7 @@ public class SaturnIntegrationTests
     public void SegaSaturnParserParsesSaturnDisc()
     {
         var paths = GetPaths();
-        SequentialTestRunner.Run(_output, nameof(SegaSaturnParserParsesSaturnDisc), paths, static (path, output) =>
+        SequentialTestRunner.Run(output, nameof(SegaSaturnParserParsesSaturnDisc), paths, static (path, output) =>
         {
             var err = ChdFile.Open(path, out var chd);
             Assert.Equal(ChdError.Chderrnone, err);
@@ -111,7 +105,7 @@ public class SaturnIntegrationTests
     public void ChdContainerMountAndParseSaturnDisc()
     {
         var paths = GetPaths();
-        SequentialTestRunner.Run(_output, nameof(ChdContainerMountAndParseSaturnDisc), paths, static (path, output) =>
+        SequentialTestRunner.Run(output, nameof(ChdContainerMountAndParseSaturnDisc), paths, static (path, output) =>
         {
             var container = new ChdContainer(path);
             try

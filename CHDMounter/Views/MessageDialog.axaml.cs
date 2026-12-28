@@ -11,6 +11,7 @@ public partial class MessageDialog : Window
     /// <summary>
     ///     Initializes a new instance of the <see cref="MessageDialog" /> class.
     /// </summary>
+    // ReSharper disable once MemberCanBePrivate.Global
     public MessageDialog()
     {
         InitializeComponent();

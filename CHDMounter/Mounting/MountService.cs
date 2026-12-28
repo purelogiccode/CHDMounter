@@ -18,6 +18,7 @@ internal sealed class MountService : IMountService
     private readonly ISettingsService _settingsService;
     private readonly Lock _mountLock = new();
     private readonly List<IMountService> _backends = [];
+    private IMountService[] _backendsSnapshot = [];
 
     /// <summary>
     ///     Initializes a new instance of the <see cref="MountService" /> class.
@@ -35,10 +36,11 @@ internal sealed class MountService : IMountService
     {
         get
         {
-            lock (_mountLock)
-            {
-                return _backends.Any(static backend => backend.IsMounted);
-            }
+            // Read from a snapshot without taking the mount lock: a mount operation
+            // holds that lock for the duration of parsing and the FUSE init wait, and
+            // querying state from the UI thread must never block on it.
+            var snapshot = Volatile.Read(ref _backendsSnapshot);
+            return snapshot.Any(static backend => backend.IsMounted);
         }
     }
 
@@ -47,10 +49,8 @@ internal sealed class MountService : IMountService
     {
         get
         {
-            lock (_mountLock)
-            {
-                return _backends.FirstOrDefault(static backend => backend.IsMounted)?.MountPoint ?? "";
-            }
+            var snapshot = Volatile.Read(ref _backendsSnapshot);
+            return snapshot.FirstOrDefault(static backend => backend.IsMounted)?.MountPoint ?? "";
         }
     }
 
@@ -71,8 +71,9 @@ internal sealed class MountService : IMountService
             if (_backends.Any(static backend => backend.IsMounted))
                 throw new InvalidOperationException("Already mounted.");
 
-            var backend = GetBackend(SelectedBackend);
-            _loggingService.Log($"Mount core: {SelectedBackend}.");
+            var selectedBackend = SelectedBackend;
+            var backend = GetBackend(selectedBackend);
+            _loggingService.Log($"Mount core: {selectedBackend}.");
             backend.Mount(chdPath, mountPoint, consoleType, includeSubchannel);
         }
     }
@@ -82,8 +83,17 @@ internal sealed class MountService : IMountService
     {
         lock (_mountLock)
         {
-            foreach (var backend in _backends.Where(static backend => backend.IsMounted))
-                backend.Unmount();
+            // Unmount every backend, not only mounted ones: a backend can still hold
+            // session resources after an external unmount cleared its mounted flag.
+            foreach (var backend in _backends)
+                try
+                {
+                    backend.Unmount();
+                }
+                catch (Exception ex)
+                {
+                    _loggingService.LogUserError($"Failed to unmount {backend.GetType().Name}: {ex.Message}");
+                }
         }
     }
 
@@ -103,6 +113,7 @@ internal sealed class MountService : IMountService
                 }
 
             _backends.Clear();
+            Volatile.Write(ref _backendsSnapshot, []);
         }
     }
 
@@ -123,7 +134,7 @@ internal sealed class MountService : IMountService
         {
             var configured = _settingsService.Settings.MountBackend;
             if (OperatingSystem.IsWindows())
-                return configured == MountBackend.Fuse ? MountBackend.Dokan : configured;
+                return configured == MountBackend.WinFsp ? MountBackend.WinFsp : MountBackend.Dokan;
 
             return MountBackend.Fuse;
         }
@@ -139,32 +150,35 @@ internal sealed class MountService : IMountService
                 if (winFsp is null)
                 {
                     winFsp = new WinFspMountService(_loggingService);
-                    _backends.Add(winFsp);
+                    AddBackend(winFsp);
                 }
 
                 return winFsp;
             }
 
-            if (backend == MountBackend.Dokan)
+            var dokan = _backends.OfType<DokanMountService>().FirstOrDefault();
+            if (dokan is null)
             {
-                var dokan = _backends.OfType<DokanMountService>().FirstOrDefault();
-                if (dokan is null)
-                {
-                    dokan = new DokanMountService(_loggingService);
-                    _backends.Add(dokan);
-                }
-
-                return dokan;
+                dokan = new DokanMountService(_loggingService);
+                AddBackend(dokan);
             }
+
+            return dokan;
         }
 
         var fuse = _backends.OfType<FuseMountService>().FirstOrDefault();
         if (fuse is null)
         {
             fuse = new FuseMountService(_loggingService);
-            _backends.Add(fuse);
+            AddBackend(fuse);
         }
 
         return fuse;
+    }
+
+    private void AddBackend(IMountService backend)
+    {
+        _backends.Add(backend);
+        Volatile.Write(ref _backendsSnapshot, [.. _backends]);
     }
 }

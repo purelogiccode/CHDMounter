@@ -7,14 +7,8 @@ using Xunit.Abstractions;
 
 namespace CHDMounter.Tests.Parsers;
 
-public class NeoGeoCdIntegrationTests
+public class NeoGeoCdIntegrationTests(ITestOutputHelper output)
 {
-    private readonly ITestOutputHelper _output;
-
-    public NeoGeoCdIntegrationTests(ITestOutputHelper output)
-    {
-        _output = output;
-    }
 
     private static List<string> GetPaths()
     {
@@ -25,7 +19,7 @@ public class NeoGeoCdIntegrationTests
     public void Iso9660ParserParsesNeoGeoCdDisc()
     {
         var paths = GetPaths();
-        SequentialTestRunner.Run(_output, nameof(Iso9660ParserParsesNeoGeoCdDisc), paths, static (path, output) =>
+        SequentialTestRunner.Run(output, nameof(Iso9660ParserParsesNeoGeoCdDisc), paths, static (path, output) =>
         {
             var err = ChdFile.Open(path, out var chd);
             Assert.Equal(ChdError.Chderrnone, err);
@@ -72,7 +66,7 @@ public class NeoGeoCdIntegrationTests
     public void NeoGeoCdParserParsesNeoGeoCdDisc()
     {
         var paths = GetPaths();
-        SequentialTestRunner.Run(_output, nameof(NeoGeoCdParserParsesNeoGeoCdDisc), paths, static (path, output) =>
+        SequentialTestRunner.Run(output, nameof(NeoGeoCdParserParsesNeoGeoCdDisc), paths, static (path, output) =>
         {
             var err = ChdFile.Open(path, out var chd);
             Assert.Equal(ChdError.Chderrnone, err);
@@ -111,7 +105,7 @@ public class NeoGeoCdIntegrationTests
     public void ChdContainerMountAndParseNeoGeoCdDisc()
     {
         var paths = GetPaths();
-        SequentialTestRunner.Run(_output, nameof(ChdContainerMountAndParseNeoGeoCdDisc), paths, static (path, output) =>
+        SequentialTestRunner.Run(output, nameof(ChdContainerMountAndParseNeoGeoCdDisc), paths, static (path, output) =>
         {
             var container = new ChdContainer(path);
             try

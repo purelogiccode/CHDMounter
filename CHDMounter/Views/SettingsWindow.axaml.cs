@@ -15,6 +15,7 @@ public partial class SettingsWindow : Window
     /// <summary>
     ///     Initializes a new instance of the <see cref="SettingsWindow" /> class.
     /// </summary>
+    // ReSharper disable once MemberCanBePrivate.Global
     public SettingsWindow()
     {
         InitializeComponent();

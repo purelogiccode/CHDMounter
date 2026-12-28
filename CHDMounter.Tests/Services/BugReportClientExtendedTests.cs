@@ -226,8 +226,7 @@ public class BugReportClientExtendedTests
     [Fact]
     public void BuildExceptionDetailsContainsSource()
     {
-        var ex = new Exception("test");
-        ex.Source = "TestSource";
+        var ex = new Exception("test") { Source = "TestSource" };
         var result = InvokeBuildExceptionDetails(ex);
         Assert.Contains("Source:", result, StringComparison.Ordinal);
         Assert.Contains("TestSource", result, StringComparison.Ordinal);

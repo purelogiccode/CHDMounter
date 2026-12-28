@@ -8,16 +8,9 @@ using Xunit.Abstractions;
 
 namespace CHDMounter.Tests.Parsers;
 
-public class PceCdIntegrationTests
+public class PceCdIntegrationTests(ITestOutputHelper output)
 {
     private const string BootSignature = "PC Engine CD-ROM SYSTEM";
-
-    private readonly ITestOutputHelper _output;
-
-    public PceCdIntegrationTests(ITestOutputHelper output)
-    {
-        _output = output;
-    }
 
     private static List<string> GetPaths()
     {
@@ -28,7 +21,7 @@ public class PceCdIntegrationTests
     public void BootSignatureDetectedOnDataTrack()
     {
         var paths = GetPaths();
-        SequentialTestRunner.Run(_output, nameof(BootSignatureDetectedOnDataTrack), paths, static (path, output) =>
+        SequentialTestRunner.Run(output, nameof(BootSignatureDetectedOnDataTrack), paths, static (path, output) =>
         {
             var err = ChdFile.Open(path, out var chd);
             Assert.Equal(ChdError.Chderrnone, err);
@@ -75,7 +68,7 @@ public class PceCdIntegrationTests
     public void PcEngineCdParserParsesPceCdDisc()
     {
         var paths = GetPaths();
-        SequentialTestRunner.Run(_output, nameof(PcEngineCdParserParsesPceCdDisc), paths, static (path, output) =>
+        SequentialTestRunner.Run(output, nameof(PcEngineCdParserParsesPceCdDisc), paths, static (path, output) =>
         {
             var err = ChdFile.Open(path, out var chd);
             Assert.Equal(ChdError.Chderrnone, err);
@@ -121,7 +114,7 @@ public class PceCdIntegrationTests
     public void ChdContainerMountAndParsePceCdDisc()
     {
         var paths = GetPaths();
-        SequentialTestRunner.Run(_output, nameof(ChdContainerMountAndParsePceCdDisc), paths, static (path, output) =>
+        SequentialTestRunner.Run(output, nameof(ChdContainerMountAndParsePceCdDisc), paths, static (path, output) =>
         {
             var container = new ChdContainer(path);
             try

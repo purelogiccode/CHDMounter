@@ -16,7 +16,8 @@ internal static class ScreenshotPaths
     /// <returns>The full path to the primary screenshot directory.</returns>
     internal static string GetPrimaryDirectory()
     {
-        var executableDirectory = Path.GetDirectoryName(Environment.ProcessPath);
+        var processPath = Environment.ProcessPath;
+        var executableDirectory = string.IsNullOrEmpty(processPath) ? null : Path.GetDirectoryName(processPath);
         if (string.IsNullOrEmpty(executableDirectory))
             executableDirectory = AppContext.BaseDirectory;
 

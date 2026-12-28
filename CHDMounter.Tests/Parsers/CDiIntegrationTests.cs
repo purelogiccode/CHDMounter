@@ -7,14 +7,8 @@ using Xunit.Abstractions;
 
 namespace CHDMounter.Tests.Parsers;
 
-public class CDiIntegrationTests
+public class CDiIntegrationTests(ITestOutputHelper output)
 {
-    private readonly ITestOutputHelper _output;
-
-    public CDiIntegrationTests(ITestOutputHelper output)
-    {
-        _output = output;
-    }
 
     private static List<string> GetPaths()
     {
@@ -25,7 +19,7 @@ public class CDiIntegrationTests
     public void CDiFsParserParsesCdiDisc()
     {
         var paths = GetPaths();
-        SequentialTestRunner.Run(_output, nameof(CDiFsParserParsesCdiDisc), paths, static (path, output) =>
+        SequentialTestRunner.Run(output, nameof(CDiFsParserParsesCdiDisc), paths, static (path, output) =>
         {
             var err = ChdFile.Open(path, out var chd);
             Assert.Equal(ChdError.Chderrnone, err);
@@ -76,7 +70,7 @@ public class CDiIntegrationTests
     public void CDiParserParsesCdiDisc()
     {
         var paths = GetPaths();
-        SequentialTestRunner.Run(_output, nameof(CDiParserParsesCdiDisc), paths, static (path, output) =>
+        SequentialTestRunner.Run(output, nameof(CDiParserParsesCdiDisc), paths, static (path, output) =>
         {
             var err = ChdFile.Open(path, out var chd);
             Assert.Equal(ChdError.Chderrnone, err);
@@ -122,7 +116,7 @@ public class CDiIntegrationTests
     public void ChdContainerMountAndParseCdiDisc()
     {
         var paths = GetPaths();
-        SequentialTestRunner.Run(_output, nameof(ChdContainerMountAndParseCdiDisc), paths, static (path, output) =>
+        SequentialTestRunner.Run(output, nameof(ChdContainerMountAndParseCdiDisc), paths, static (path, output) =>
         {
             var container = new ChdContainer(path);
             try

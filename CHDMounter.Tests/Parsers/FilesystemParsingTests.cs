@@ -4,14 +4,8 @@ using Xunit.Abstractions;
 
 namespace CHDMounter.Tests.Parsers;
 
-public class FilesystemParsingTests
+public class FilesystemParsingTests(ITestOutputHelper testOutput)
 {
-    private readonly ITestOutputHelper _output;
-
-    public FilesystemParsingTests(ITestOutputHelper output)
-    {
-        _output = output;
-    }
 
     [Fact]
     public void MountAndParsePs1Filesystem()
@@ -131,7 +125,7 @@ public class FilesystemParsingTests
         var paths = SequentialTestRunner.CollectPaths(20, searchPaths);
         var consoleName = consoleType.ToString();
 
-        SequentialTestRunner.Run(_output, $"FilesystemParsing_{consoleName}", paths, (path, output) =>
+        SequentialTestRunner.Run(testOutput, $"FilesystemParsing_{consoleName}", paths, (path, output) =>
         {
             var container = new ChdContainer(path);
             try

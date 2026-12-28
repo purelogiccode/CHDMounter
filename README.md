@@ -288,8 +288,8 @@ Supported file systems include ISO 9660 (with Joliet/Rock Ridge), XDVDFS (Xbox),
 The `ChdContainer` bridges the parsed `FsNode` tree to the driver-specific VFS layer:
 
 - **Dokan**: `ChdFs` implements `IDokanOperations` — `CreateFile` resolves paths, `ReadFile` maps file offsets to sector reads, `FindFiles` lists directories, `GetVolumeInformation` reports "CHDFS" read-only volume.
-- **WinFsp**: `ChdFs` extends `FileSystemBase` — `Open` resolves paths and returns `FileEntry` as both file node and descriptor, `Read` copies sector data into native memory via `Marshal.Copy`, `ReadDirectoryEntry` enumerates children with `.` and `..`.
-- **FUSE**: `ChdFuseVolume` implements the `IFuseVolume` contract of the `LibFuseSharp` 1.0.1 layer — `GetEntry`/`GetFolderList` map POSIX paths to container entries and `ReadFile` copies sector data into the FUSE read buffer. `FuseMountService` runs the blocking FUSE session on a background thread.
+- **WinFsp**: `ChdFs` extends `FileSystemBase` — `Init` sets the `CHDFS` file system name, `Open` resolves paths and returns `FileEntry` as both file node and descriptor, `Read` copies sector data into native memory via `Marshal.Copy`, `ReadDirectoryEntry` enumerates children with `.` and `..`, and `GetVolumeInfo` reports the disc volume label and size.
+- **FUSE**: `ChdFuseVolume` implements the `IFuseVolume` contract of the `LibFuseSharp` 1.0.2 layer — `GetEntry`/`GetFolderList` map POSIX paths to container entries and `ReadFile` copies sector data into the FUSE read buffer. `FuseMountService` runs the blocking FUSE session on a background thread.
 
 For CUE/BIN/ISO/WAV modes, the container generates virtual entries dynamically:
 - The `.cue` file contains standard `FILE`, `TRACK`, and `INDEX` descriptors built from CHD track metadata.
@@ -305,7 +305,7 @@ For SingleFile mode, the container serves the entire decompressed CHD image as a
 | Aspect | Dokan (Windows, default) | WinFsp (Windows) | FUSE (Linux/macOS) |
 |--------|--------------------------|------------------|--------------------|
 | Driver | Kernel-mode (Dokan.sys) | User-mode (WinFsp) | libfuse3 / macFUSE |
-| NuGet | `DokanNet` 2.3.0.3 | `winfsp.net` 2.2.26286 | `LibFuseSharp` 1.0.1 |
+| NuGet | `DokanNet` 2.3.0.3 | `winfsp.net` 2.2.26323 | `LibFuseSharp` 1.0.2 |
 | FileSystem base | `IDokanOperations` | `FileSystemBase` | `IFuseVolume` |
 | Admin mount | Standard | Cross-integrity folder mounts with permissive DACL | Standard (mount points are folders) |
 
@@ -344,23 +344,25 @@ WPF desktop application (Windows only, developer tool) for **batch testing and b
 
 | Package              | Version   | Purpose                                   |
 |----------------------|-----------|-------------------------------------------|
-| `Avalonia` / `Avalonia.Desktop` | 12.1.5 | Cross-platform UI framework       |
-| `Avalonia.Themes.Fluent` | 12.1.5 | Fluent dark theme                     |
-| `Avalonia.Fonts.Inter` | 12.1.5  | Bundled UI font fallback                  |
-| `CHDSharp`           | 1.6.3     | MAME CHD format reader                    |
-| `coverlet.collector` | 10.1.0    | Code coverage (Tests only)                |
+| `Avalonia` / `Avalonia.Desktop` | 12.2.2 | Cross-platform UI framework       |
+| `Avalonia.Themes.Fluent` | 12.2.2 | Fluent dark theme                     |
+| `Avalonia.Fonts.Inter` | 12.2.2  | Bundled UI font fallback                  |
+| `CHDSharp`           | 1.7.10    | MAME CHD format reader                    |
+| `coverlet.collector` | 10.1.1    | Code coverage (Tests only)                |
 | `DokanNet`           | 2.3.0.3   | Dokan virtual filesystem driver bindings  |
-| `LibFuseSharp` | 1.0.1 | FUSE 3 high-level mount library ([source](https://github.com/purelogiccode/LibFuseSharp)) |
-| `Microsoft.NET.Test.Sdk` | 18.11.0 | Test SDK (Tests only)                    |
-| `QuestPDF`           | 2026.9.1  | PDF report generation (Tester only)       |
-| `Serilog`            | 4.4.0     | Structured logging                        |
-| `Serilog.Sinks.Debug`| 3.0.0     | Visual Studio debug output logging        |
-| `Serilog.Sinks.File` | 7.0.0     | File-based log output                     |
-| `System.Security.Cryptography.ProtectedData` | 10.0.14 | DPAPI settings encryption (Windows) |
+| `LibFuseSharp` | 1.0.2 | FUSE 3 high-level mount library ([source](https://github.com/purelogiccode/LibFuseSharp)) |
+| `Meziantou.Analyzer` | 3.0.364   | Code analyzer (build time)                |
+| `Microsoft.NET.Test.Sdk` | 18.13.0 | Test SDK (Tests only)                    |
+| `QuestPDF`           | 2026.9.2  | PDF report generation (Tester only)       |
+| `Serilog`            | 4.4.2     | Structured logging                        |
+| `Serilog.Sinks.Debug`| 3.0.1     | Visual Studio debug output logging        |
+| `Serilog.Sinks.File` | 8.0.0     | File-based log output                     |
+| `System.Security.Cryptography.ProtectedData` | 11.0.1 | DPAPI settings encryption (Windows) |
 | `VideoGameFileSystemParser` | 1.4.0 | Console filesystem parser (NuGet package) |
-| `winfsp.net`         | 2.2.26286 | WinFsp virtual filesystem driver bindings |
+| `winfsp.net`         | 2.2.26323 | WinFsp virtual filesystem driver bindings |
+| `WPF-UI`             | 4.3.0     | Tester window chrome (Tester only)        |
 | `xUnit`              | 2.9.3     | Test framework (Tests only)               |
-| `xunit.runner.visualstudio` | 4.0.1 | VS test adapter (Tests only)              |
+| `xunit.runner.visualstudio` | 4.0.2 | VS test adapter (Tests only)              |
 
 ---
 

@@ -8,14 +8,8 @@ using Xunit.Abstractions;
 
 namespace CHDMounter.Tests.Parsers;
 
-public class DreamcastIntegrationTests
+public class DreamcastIntegrationTests(ITestOutputHelper output)
 {
-    private readonly ITestOutputHelper _output;
-
-    public DreamcastIntegrationTests(ITestOutputHelper output)
-    {
-        _output = output;
-    }
 
     private static List<string> GetPaths()
     {
@@ -26,7 +20,7 @@ public class DreamcastIntegrationTests
     public void DreamcastParserParsesDreamcastDisc()
     {
         var paths = GetPaths();
-        SequentialTestRunner.Run(_output, nameof(DreamcastParserParsesDreamcastDisc), paths, static (path, output) =>
+        SequentialTestRunner.Run(output, nameof(DreamcastParserParsesDreamcastDisc), paths, static (path, output) =>
         {
             var err = ChdFile.Open(path, out var chd);
             Assert.Equal(ChdError.Chderrnone, err);
@@ -104,7 +98,7 @@ public class DreamcastIntegrationTests
     public void ChdContainerMountAndParseDreamcastDisc()
     {
         var paths = GetPaths();
-        SequentialTestRunner.Run(_output, nameof(ChdContainerMountAndParseDreamcastDisc), paths,
+        SequentialTestRunner.Run(output, nameof(ChdContainerMountAndParseDreamcastDisc), paths,
             static (path, output) =>
             {
                 var container = new ChdContainer(path);
@@ -151,7 +145,7 @@ public class DreamcastIntegrationTests
     public void DiagnoseSectorReaderForGdrom()
     {
         var paths = GetPaths();
-        SequentialTestRunner.Run(_output, nameof(DiagnoseSectorReaderForGdrom), paths, static (path, output) =>
+        SequentialTestRunner.Run(output, nameof(DiagnoseSectorReaderForGdrom), paths, static (path, output) =>
         {
             var err = ChdFile.Open(path, out var chd);
             Assert.Equal(ChdError.Chderrnone, err);

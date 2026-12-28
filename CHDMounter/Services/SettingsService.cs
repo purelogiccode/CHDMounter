@@ -100,7 +100,7 @@ public class SettingsService : ISettingsService
     private static MountBackend NormalizeBackend(MountBackend backend)
     {
         if (OperatingSystem.IsWindows())
-            return backend == MountBackend.Fuse ? MountBackend.Dokan : backend;
+            return backend == MountBackend.WinFsp ? MountBackend.WinFsp : MountBackend.Dokan;
 
         return MountBackend.Fuse;
     }

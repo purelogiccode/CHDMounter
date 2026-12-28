@@ -84,8 +84,39 @@ public class LogTextWriterExtendedTests
         writer.Dispose();
 
         // StringWriter doesn't track flush state directly, but Dispose should not throw
-        var exception = Record.Exception(() => sw.ToString());
+        var exception = Record.Exception(sw.ToString);
         Assert.Null(exception);
+    }
+
+    [Fact]
+    public void DisposeDoesNotDisposeOriginalWriter()
+    {
+        var trackingWriter = new TrackingWriter();
+        var writer = new LogTextWriter(trackingWriter);
+
+        writer.Dispose();
+
+        Assert.True(trackingWriter.Flushed);
+        Assert.False(trackingWriter.Disposed);
+    }
+
+    private sealed class TrackingWriter : StringWriter
+    {
+        public bool Disposed { get; private set; }
+
+        public bool Flushed { get; private set; }
+
+        public override void Flush()
+        {
+            Flushed = true;
+            base.Flush();
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            Disposed = true;
+            base.Dispose(disposing);
+        }
     }
 
     [Fact]
@@ -95,7 +126,7 @@ public class LogTextWriterExtendedTests
         var writer = CreateLogTextWriter(sw);
 
         writer.Dispose();
-        var exception = Record.Exception(() => writer.Dispose());
+        var exception = Record.Exception(writer.Dispose);
         Assert.Null(exception);
     }
 

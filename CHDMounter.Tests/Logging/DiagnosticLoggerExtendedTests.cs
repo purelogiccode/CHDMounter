@@ -193,7 +193,7 @@ public class DiagnosticLoggerExtendedTests : IDisposable
             .GetProperty("AppDataLogFolder", BindingFlags.Public | BindingFlags.Static)!
             .SetValue(null, Path.Combine(Path.GetTempPath(), "nonexistent_" + Guid.NewGuid()));
 
-        var exception = Record.Exception(() => DiagnosticLogger.CleanupOldLogs());
+        var exception = Record.Exception(DiagnosticLogger.CleanupOldLogs);
         Assert.Null(exception);
     }
 

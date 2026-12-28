@@ -27,7 +27,7 @@ public class SettingsServiceTests
     {
         var appName = $"TestApp_{Guid.NewGuid():N}";
         var service = new SettingsService(appName);
-        var exception = Record.Exception(() => service.Save());
+        var exception = Record.Exception(service.Save);
         Assert.Null(exception);
     }
 
@@ -35,8 +35,7 @@ public class SettingsServiceTests
     public void SaveAndLoadPersistsSettings()
     {
         var appName = $"TestApp_{Guid.NewGuid():N}";
-        var service1 = new SettingsService(appName);
-        service1.Settings.AutoOpenMountedDrive = false;
+        var service1 = new SettingsService(appName) { Settings = { AutoOpenMountedDrive = false } };
         service1.Save();
 
         var service2 = new SettingsService(appName);
@@ -47,8 +46,7 @@ public class SettingsServiceTests
     public void MultipleSaveCallsDoNotThrow()
     {
         var appName = $"TestApp_{Guid.NewGuid():N}";
-        var service = new SettingsService(appName);
-        service.Settings.AutoOpenMountedDrive = false;
+        var service = new SettingsService(appName) { Settings = { AutoOpenMountedDrive = false } };
         service.Save();
         service.Save();
         service.Save();
@@ -61,8 +59,7 @@ public class SettingsServiceTests
     public void SettingsCanBeModifiedAfterLoad()
     {
         var appName = $"TestApp_{Guid.NewGuid():N}";
-        var service = new SettingsService(appName);
-        service.Settings.AutoOpenMountedDrive = false;
+        var service = new SettingsService(appName) { Settings = { AutoOpenMountedDrive = false } };
         Assert.False(service.Settings.AutoOpenMountedDrive);
         service.Settings.AutoOpenMountedDrive = true;
         Assert.True(service.Settings.AutoOpenMountedDrive);

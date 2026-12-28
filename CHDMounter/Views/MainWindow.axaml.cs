@@ -24,6 +24,7 @@ public partial class MainWindow : Window
     private string? _chdPath;
     private string? _cliMountPoint;
 
+    private bool _allowClose;
     private bool _includeSubchannel;
     private bool _isClosing;
     private bool _launchExplorer;
@@ -201,7 +202,7 @@ public partial class MainWindow : Window
                 _selectedConsoleType = dialog.SelectedConsoleType;
                 _includeSubchannel = dialog.SelectedIncludeSubchannel;
                 SelectConsoleTypeInCombo(dialog.SelectedConsoleType, dialog.SelectedIncludeSubchannel);
-                MountDisk();
+                await MountDiskAsync();
             }
         }
         catch (Exception ex)
@@ -279,7 +280,7 @@ public partial class MainWindow : Window
         }
         catch (Exception ex)
         {
-            Log.Warning(ex, "Failed to open the CHD file picker");
+            LoggingService.LogUserError($"Failed to open the CHD file picker: {ex.Message}");
         }
     }
 
@@ -360,20 +361,20 @@ public partial class MainWindow : Window
                 }
                 catch (Exception ex)
                 {
-                    Log.Warning(ex, "Failed to auto-open mounted drive");
+                    LoggingService.LogUserError($"Failed to auto-open mounted drive: {ex.Message}");
                 }
             }
             else
             {
                 StatusText.Text = "Mount failed";
-                MountButton.IsEnabled = true;
+                ValidateAndEnableMount();
             }
         }
         catch (Exception ex)
         {
             LogMountFailure(ex);
             StatusText.Text = "Mount failed";
-            MountButton.IsEnabled = true;
+            ValidateAndEnableMount();
         }
     }
 
@@ -457,7 +458,8 @@ public partial class MainWindow : Window
                 await Task.Run(() => MountService.Unmount());
                 StatusText.Text = "Unmounted";
                 DriveLetterText.Text = "";
-                MountButton.IsEnabled = true;
+                UnmountButton.IsEnabled = false;
+                ValidateAndEnableMount();
             }
             catch (Exception ex)
             {
@@ -466,6 +468,7 @@ public partial class MainWindow : Window
                 LogUnmountFailure(ex);
                 StatusText.Text = "Unmount failed";
                 UnmountButton.IsEnabled = MountService.IsMounted;
+                ValidateAndEnableMount();
             }
         }
         catch (Exception ex)
@@ -473,6 +476,7 @@ public partial class MainWindow : Window
             LogUnmountFailure(ex);
             StatusText.Text = "Unmount failed";
             UnmountButton.IsEnabled = MountService.IsMounted;
+            ValidateAndEnableMount();
         }
     }
 
@@ -546,7 +550,13 @@ public partial class MainWindow : Window
     {
         try
         {
-            if (_isClosing) return;
+            if (_allowClose) return;
+
+            if (_isClosing)
+            {
+                e.Cancel = true;
+                return;
+            }
 
             if (!MountService.IsMounted) return;
 
@@ -560,10 +570,11 @@ public partial class MainWindow : Window
             }
             catch (Exception ex)
             {
-                Log.Warning(ex, "Failed to unmount during window close");
+                LoggingService.LogUserError($"Failed to unmount during window close: {ex.Message}");
             }
 
             _isClosing = false;
+            _allowClose = true;
             Close();
         }
         catch (Exception ex)

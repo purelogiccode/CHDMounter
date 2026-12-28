@@ -149,6 +149,10 @@ internal sealed class TestRunnerService
                             $"(Time: {sw.Elapsed.TotalSeconds:F2}s)");
                 }
             }
+            catch (OperationCanceledException) when (ct.IsCancellationRequested)
+            {
+                throw;
+            }
             catch (Exception ex)
             {
                 sw.Stop();

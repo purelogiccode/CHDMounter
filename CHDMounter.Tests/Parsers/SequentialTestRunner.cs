@@ -6,15 +6,10 @@ namespace CHDMounter.Tests.Parsers;
 
 internal static class SequentialTestRunner
 {
-    internal const int DefaultMaxFilesPerCollection = 10;
-    internal const int DefaultMaxDegreeOfParallelism = 3;
+    private const int DefaultMaxFilesPerCollection = 10;
+    private const int DefaultMaxDegreeOfParallelism = 3;
 
     internal static List<string> CollectPaths(params string[] directories)
-    {
-        return CollectPaths(DefaultMaxFilesPerCollection, directories);
-    }
-
-    internal static List<string> CollectPaths(IEnumerable<string> directories)
     {
         return CollectPaths(DefaultMaxFilesPerCollection, directories);
     }
@@ -24,7 +19,7 @@ internal static class SequentialTestRunner
         return CollectPaths(maxFiles, (IEnumerable<string>)directories);
     }
 
-    internal static List<string> CollectPaths(int maxFiles, IEnumerable<string> directories)
+    private static List<string> CollectPaths(int maxFiles, IEnumerable<string> directories)
     {
         var paths = new List<string>();
         foreach (var dir in directories)
@@ -84,30 +79,21 @@ internal static class SequentialTestRunner
             string.Join('\n', failures.Select(static f => $"  {Path.GetFileName(f.path)} - {f.error}")));
     }
 
-    private sealed class SynchronizedTestOutputHelper : ITestOutputHelper
+    private sealed class SynchronizedTestOutputHelper(ITestOutputHelper inner, Lock @lock) : ITestOutputHelper
     {
-        private readonly ITestOutputHelper _inner;
-        private readonly Lock _lock;
-
-        public SynchronizedTestOutputHelper(ITestOutputHelper inner, Lock @lock)
-        {
-            _inner = inner;
-            _lock = @lock;
-        }
-
         public void WriteLine(string message)
         {
-            lock (_lock)
+            lock (@lock)
             {
-                _inner.WriteLine(message);
+                inner.WriteLine(message);
             }
         }
 
         public void WriteLine(string format, params object[] args)
         {
-            lock (_lock)
+            lock (@lock)
             {
-                _inner.WriteLine(format, args);
+                inner.WriteLine(format, args);
             }
         }
     }

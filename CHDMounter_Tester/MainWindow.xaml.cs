@@ -184,12 +184,12 @@ public partial class MainWindow
 
             try
             {
-                await _testRunner.RunTestsAsync(folderPath, consoleInfo, _cts.Token);
+                _lastSummary = await _testRunner.RunTestsAsync(folderPath, consoleInfo, _cts.Token);
             }
             catch (OperationCanceledException)
             {
                 AppendLog("[Cancelled] Test run was cancelled.", YellowBrush);
-                _logger.Warning("Test run cancelled");
+                _logger.Information("Test run cancelled");
             }
             catch (Exception ex)
             {

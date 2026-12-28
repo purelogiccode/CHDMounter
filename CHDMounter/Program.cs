@@ -14,6 +14,7 @@ internal static class Program
     }
 
     // Avalonia configuration, don't remove; also used by visual designer.
+    // ReSharper disable once MemberCanBePrivate.Global
     public static AppBuilder BuildAvaloniaApp()
     {
         return AppBuilder.Configure<App>()

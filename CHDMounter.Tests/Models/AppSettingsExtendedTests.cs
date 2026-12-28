@@ -27,8 +27,7 @@ public class AppSettingsExtendedTests
     [Fact]
     public void AppSettingsPropertyIsReadWrite()
     {
-        var settings = new AppSettings();
-        settings.AutoOpenMountedDrive = false;
+        var settings = new AppSettings { AutoOpenMountedDrive = false };
         Assert.False(settings.AutoOpenMountedDrive);
     }
 

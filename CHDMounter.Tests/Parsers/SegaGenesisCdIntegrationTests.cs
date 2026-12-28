@@ -7,14 +7,8 @@ using Xunit.Abstractions;
 
 namespace CHDMounter.Tests.Parsers;
 
-public class SegaGenesisCdIntegrationTests
+public class SegaGenesisCdIntegrationTests(ITestOutputHelper output)
 {
-    private readonly ITestOutputHelper _output;
-
-    public SegaGenesisCdIntegrationTests(ITestOutputHelper output)
-    {
-        _output = output;
-    }
 
     private static List<string> GetPaths()
     {
@@ -25,7 +19,7 @@ public class SegaGenesisCdIntegrationTests
     public void Iso9660ParserParsesSegaCdDisc()
     {
         var paths = GetPaths();
-        SequentialTestRunner.Run(_output, nameof(Iso9660ParserParsesSegaCdDisc), paths, static (path, output) =>
+        SequentialTestRunner.Run(output, nameof(Iso9660ParserParsesSegaCdDisc), paths, static (path, output) =>
         {
             var err = ChdFile.Open(path, out var chd);
             Assert.Equal(ChdError.Chderrnone, err);
@@ -72,7 +66,7 @@ public class SegaGenesisCdIntegrationTests
     public void SegaGenesisCdParserParsesSegaCdDisc()
     {
         var paths = GetPaths();
-        SequentialTestRunner.Run(_output, nameof(SegaGenesisCdParserParsesSegaCdDisc), paths, static (path, output) =>
+        SequentialTestRunner.Run(output, nameof(SegaGenesisCdParserParsesSegaCdDisc), paths, static (path, output) =>
         {
             var err = ChdFile.Open(path, out var chd);
             Assert.Equal(ChdError.Chderrnone, err);
@@ -111,7 +105,7 @@ public class SegaGenesisCdIntegrationTests
     public void ChdContainerMountAndParseSegaCdDisc()
     {
         var paths = GetPaths();
-        SequentialTestRunner.Run(_output, nameof(ChdContainerMountAndParseSegaCdDisc), paths, static (path, output) =>
+        SequentialTestRunner.Run(output, nameof(ChdContainerMountAndParseSegaCdDisc), paths, static (path, output) =>
         {
             var container = new ChdContainer(path);
             try

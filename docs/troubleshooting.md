@@ -49,8 +49,8 @@ without filing a bug report.
 ## Mount fails with "No available drive letter"
 
 All drive letters are in use, or the chosen letter is reserved by another process (drives mounted
-in another session can be invisible to `DriveInfo`). Pick a free letter in the **Mount point**
-box or let CHDMounter choose automatically. On Linux/macOS use a folder path instead.
+in another session can be invisible to `DriveInfo`). Pass a free letter on the command line or
+let CHDMounter choose automatically. On Linux/macOS use a folder path instead.
 
 ## Mount fails with an NTSTATUS error (WinFsp)
 

@@ -84,6 +84,9 @@ internal sealed class ChdFs : IDokanOperations, IDisposable, IAsyncDisposable
         if (info.IsDirectory)
             return DokanResult.AccessDenied;
 
+        if (offset < 0)
+            return DokanResult.InvalidParameter;
+
         FileEntry entry;
         if (info.Context is FileEntry ctxEntry)
         {

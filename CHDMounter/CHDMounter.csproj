@@ -26,8 +26,8 @@
         <PublishDocumentationFiles>false</PublishDocumentationFiles>
         <PublishReferencesDocumentationFiles>false</PublishReferencesDocumentationFiles>
 
-        <AssemblyVersion>1.4.0</AssemblyVersion>
-        <FileVersion>1.4.0</FileVersion>
+        <AssemblyVersion>1.4.1</AssemblyVersion>
+        <FileVersion>1.4.1</FileVersion>
         <NeutralLanguage>en</NeutralLanguage>
         <Company>PureLogicCode.com</Company>
     </PropertyGroup>
@@ -39,7 +39,7 @@
 
     <ItemGroup>
         <PackageReference Include="CHDSharp" Version="1.7.10" />
-        <PackageReference Include="LibFuseSharp" Version="1.0.1" />
+        <PackageReference Include="LibFuseSharp" Version="1.0.2" />
         <PackageReference Include="VideoGameFileSystemParser" Version="1.4.0" />
     </ItemGroup>
 
@@ -49,7 +49,7 @@
         <PackageReference Include="Avalonia.Themes.Fluent" Version="12.2.2" />
         <PackageReference Include="Avalonia.Fonts.Inter" Version="12.2.2" />
         <PackageReference Include="DokanNet" Version="2.3.0.3" />
-        <PackageReference Include="Meziantou.Analyzer" Version="3.0.363">
+        <PackageReference Include="Meziantou.Analyzer" Version="3.0.364">
             <PrivateAssets>all</PrivateAssets>
             <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
         </PackageReference>

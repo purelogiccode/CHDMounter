@@ -136,6 +136,13 @@ internal static class MountPathHelper
         }
     }
 
+    private static readonly HashSet<string> ReservedWindowsDeviceNames = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "CON", "PRN", "AUX", "NUL",
+        "COM1", "COM2", "COM3", "COM4", "COM5", "COM6", "COM7", "COM8", "COM9",
+        "LPT1", "LPT2", "LPT3", "LPT4", "LPT5", "LPT6", "LPT7", "LPT8", "LPT9"
+    };
+
     private static string SanitizeFolderName(string name)
     {
         var invalid = Path.GetInvalidFileNameChars();
@@ -144,6 +151,17 @@ internal static class MountPathHelper
             if (invalid.Contains(chars[i]))
                 chars[i] = '_';
 
-        return new string(chars);
+        var sanitized = new string(chars).TrimEnd('.', ' ');
+        if (string.IsNullOrEmpty(sanitized) || sanitized is "." or "..")
+            return "CHD";
+
+        if (OperatingSystem.IsWindows())
+        {
+            var deviceName = sanitized.Split('.')[0];
+            if (ReservedWindowsDeviceNames.Contains(deviceName))
+                sanitized = "_" + sanitized;
+        }
+
+        return sanitized;
     }
 }

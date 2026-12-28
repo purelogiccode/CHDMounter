@@ -45,7 +45,7 @@ public class LoggingService : ILoggingService
     public void Log(string message)
     {
         AppendEntry(message, false);
-        Serilog.Log.Information(message);
+        Serilog.Log.Information("{Message}", message);
     }
 
     /// <summary>
@@ -55,7 +55,7 @@ public class LoggingService : ILoggingService
     public void LogError(string message)
     {
         AppendEntry(message, true);
-        Serilog.Log.Error(message);
+        Serilog.Log.Error("{Message}", message);
     }
 
     /// <summary>

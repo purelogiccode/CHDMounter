@@ -100,7 +100,7 @@ public class ChdContainerTests
     public void DisposeDoesNotThrow()
     {
         var container = new ChdContainer("test.chd");
-        var exception = Record.Exception(() => container.Dispose());
+        var exception = Record.Exception(container.Dispose);
         Assert.Null(exception);
     }
 
@@ -109,7 +109,7 @@ public class ChdContainerTests
     {
         var container = new ChdContainer("test.chd");
         container.Dispose();
-        var exception = Record.Exception(() => container.Dispose());
+        var exception = Record.Exception(container.Dispose);
         Assert.Null(exception);
     }
 

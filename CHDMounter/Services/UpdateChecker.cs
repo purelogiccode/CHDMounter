@@ -16,8 +16,6 @@ public static class UpdateChecker
     private static readonly HttpClient Client = new();
     private static int _started;
 
-    private static UpdateCheckResult? _result;
-
     static UpdateChecker()
     {
         Client.DefaultRequestHeaders.UserAgent.ParseAdd("CHDMounter");
@@ -29,8 +27,8 @@ public static class UpdateChecker
     /// </summary>
     public static UpdateCheckResult? Result
     {
-        get => Volatile.Read(ref _result);
-        private set => Volatile.Write(ref _result, value);
+        get => Volatile.Read(ref field);
+        private set => Volatile.Write(ref field, value);
     }
 
     /// <summary>
@@ -120,16 +118,20 @@ public static class UpdateChecker
 
     private static bool IsNewer(string latest, string current)
     {
-        try
-        {
-            var v1 = new Version(latest);
-            var v2 = new Version(current);
-            return v1 > v2;
-        }
-        catch (Exception ex)
-        {
-            Log.Debug(ex, "UpdateChecker: Could not parse versions '{Latest}' and '{Current}'", latest, current);
-            return !string.Equals(latest, current, StringComparison.OrdinalIgnoreCase);
-        }
+        if (TryParseVersion(latest, out var latestVersion) && TryParseVersion(current, out var currentVersion))
+            return latestVersion > currentVersion;
+
+        Log.Debug("UpdateChecker: Could not parse versions '{Latest}' and '{Current}'", latest, current);
+        return !string.Equals(latest, current, StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static bool TryParseVersion(string value, out Version version)
+    {
+        var normalized = value.Trim().TrimStart('v', 'V');
+        var suffix = normalized.IndexOfAny(['-', '+']);
+        if (suffix >= 0)
+            normalized = normalized[..suffix];
+
+        return Version.TryParse(normalized, out version!);
     }
 }

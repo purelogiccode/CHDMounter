@@ -49,7 +49,7 @@ internal sealed class ChdFuseVolume : IFuseVolume
     /// <inheritdoc />
     public int ReadFile(IFuseEntry entry, Span<byte> buffer, long offset)
     {
-        if (entry is not FuseEntry fuseEntry || fuseEntry.Entry.IsDirectory || buffer.Length == 0)
+        if (entry is not FuseEntry fuseEntry || fuseEntry.Entry.IsDirectory || buffer.Length == 0 || offset < 0)
             return 0;
 
         var readBuffer = ArrayPool<byte>.Shared.Rent(buffer.Length);

@@ -13,7 +13,7 @@ namespace Tester;
 public partial class App
 {
     internal static ILogger? Logger { get; private set; }
-    internal static string LogFilePath { get; private set; } = "";
+    private static string LogFilePath { get; set; } = "";
 
     /// <summary>
     ///     Handles application startup: initializes Serilog logging and configures global exception handlers.

@@ -157,7 +157,7 @@ public class UpdateCheckerExtendedTests
     [Fact]
     public void CheckForUpdatesDoesNotThrow()
     {
-        var exception = Record.Exception(() => UpdateChecker.CheckForUpdates());
+        var exception = Record.Exception(UpdateChecker.CheckForUpdates);
         Assert.Null(exception);
     }
 
@@ -166,7 +166,7 @@ public class UpdateCheckerExtendedTests
     {
         // Second call should be ignored due to Interlocked guard
         UpdateChecker.CheckForUpdates();
-        var exception = Record.Exception(() => UpdateChecker.CheckForUpdates());
+        var exception = Record.Exception(UpdateChecker.CheckForUpdates);
         Assert.Null(exception);
     }
 }

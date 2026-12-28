@@ -7,7 +7,7 @@ public class ErrorLoggerTests
     [Fact]
     public void InitializeGlobalExceptionHandlersDoesNotThrow()
     {
-        var exception = Record.Exception(() => ErrorLogger.InitializeGlobalExceptionHandlers());
+        var exception = Record.Exception(ErrorLogger.InitializeGlobalExceptionHandlers);
         Assert.Null(exception);
     }
 

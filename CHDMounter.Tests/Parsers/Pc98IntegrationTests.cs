@@ -7,14 +7,8 @@ using Xunit.Abstractions;
 
 namespace CHDMounter.Tests.Parsers;
 
-public class Pc98IntegrationTests
+public class Pc98IntegrationTests(ITestOutputHelper output)
 {
-    private readonly ITestOutputHelper _output;
-
-    public Pc98IntegrationTests(ITestOutputHelper output)
-    {
-        _output = output;
-    }
 
     private static List<string> GetPaths()
     {
@@ -25,7 +19,7 @@ public class Pc98IntegrationTests
     public void Pc98ConsoleParserParsesDisc()
     {
         var paths = GetPaths();
-        SequentialTestRunner.Run(_output, nameof(Pc98ConsoleParserParsesDisc), paths, static (path, output) =>
+        SequentialTestRunner.Run(output, nameof(Pc98ConsoleParserParsesDisc), paths, static (path, output) =>
         {
             var err = ChdFile.Open(path, out var chd);
             if (err != ChdError.Chderrnone)
@@ -69,7 +63,7 @@ public class Pc98IntegrationTests
     public void Iso9660ParserParsesPc98Disc()
     {
         var paths = GetPaths();
-        SequentialTestRunner.Run(_output, nameof(Iso9660ParserParsesPc98Disc), paths, static (path, output) =>
+        SequentialTestRunner.Run(output, nameof(Iso9660ParserParsesPc98Disc), paths, static (path, output) =>
         {
             var err = ChdFile.Open(path, out var chd);
             if (err != ChdError.Chderrnone)
@@ -122,7 +116,7 @@ public class Pc98IntegrationTests
     public void GenericIso9660ParserParsesPc98Disc()
     {
         var paths = GetPaths();
-        SequentialTestRunner.Run(_output, nameof(GenericIso9660ParserParsesPc98Disc), paths, static (path, output) =>
+        SequentialTestRunner.Run(output, nameof(GenericIso9660ParserParsesPc98Disc), paths, static (path, output) =>
         {
             var err = ChdFile.Open(path, out var chd);
             if (err != ChdError.Chderrnone)
@@ -166,7 +160,7 @@ public class Pc98IntegrationTests
     public void ChdContainerMountAndParsePc98Disc()
     {
         var paths = GetPaths();
-        SequentialTestRunner.Run(_output, nameof(ChdContainerMountAndParsePc98Disc), paths, static (path, output) =>
+        SequentialTestRunner.Run(output, nameof(ChdContainerMountAndParsePc98Disc), paths, static (path, output) =>
         {
             var container = new ChdContainer(path);
             try
@@ -205,7 +199,7 @@ public class Pc98IntegrationTests
     public void ChdContainerCheckParseAndRead()
     {
         var paths = GetPaths();
-        SequentialTestRunner.Run(_output, nameof(ChdContainerCheckParseAndRead), paths, static (path, output) =>
+        SequentialTestRunner.Run(output, nameof(ChdContainerCheckParseAndRead), paths, static (path, output) =>
         {
             var container = new ChdContainer(path);
             try

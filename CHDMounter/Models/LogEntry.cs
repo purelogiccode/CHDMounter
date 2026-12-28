@@ -6,18 +6,18 @@ namespace CHDMounter.Models;
 public class LogEntry
 {
     /// <summary>
-    ///     Gets or sets the date and time when the log entry was created.
+    ///     Gets the date and time when the log entry was created.
     ///     Defaults to <see cref="DateTime.Now" /> (local time) for display in the UI.
     /// </summary>
-    public DateTime Timestamp { get; set; } = DateTime.Now;
+    public DateTime Timestamp { get; init; } = DateTime.Now;
 
     /// <summary>
-    ///     Gets or sets the log message text.
+    ///     Gets the log message text.
     /// </summary>
-    public string Message { get; set; } = string.Empty;
+    public string Message { get; init; } = string.Empty;
 
     /// <summary>
-    ///     Gets or sets a value indicating whether this log entry represents an error.
+    ///     Gets a value indicating whether this log entry represents an error.
     /// </summary>
-    public bool IsError { get; set; }
+    public bool IsError { get; init; }
 }

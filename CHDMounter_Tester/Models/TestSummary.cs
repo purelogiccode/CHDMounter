@@ -6,19 +6,19 @@ namespace Tester.Models;
 internal sealed class TestSummary
 {
     /// <summary>Gets or sets the name of the console type used for the test run.</summary>
-    internal string ConsoleName { get; set; } = "";
+    internal string ConsoleName { get; init; } = "";
 
     /// <summary>Gets or sets the folder path containing the CHD files tested.</summary>
-    internal string ChdFolder { get; set; } = "";
+    internal string ChdFolder { get; init; } = "";
 
     /// <summary>Gets or sets the date and time the test run started.</summary>
-    internal DateTime StartTime { get; set; }
+    internal DateTime StartTime { get; init; }
 
     /// <summary>Gets or sets the date and time the test run ended.</summary>
     internal DateTime EndTime { get; set; }
 
-    /// <summary>Gets or sets the list of individual test results.</summary>
-    internal List<TestResult> Results { get; set; } = [];
+    /// <summary>Gets the list of individual test results.</summary>
+    internal List<TestResult> Results { get; } = [];
 
     /// <summary>Gets the total number of CHD files tested.</summary>
     internal int TotalFiles => Results.Count;

@@ -7,14 +7,8 @@ using Xunit.Abstractions;
 
 namespace CHDMounter.Tests.Parsers;
 
-public class AmigaCd32IntegrationTests
+public class AmigaCd32IntegrationTests(ITestOutputHelper output)
 {
-    private readonly ITestOutputHelper _output;
-
-    public AmigaCd32IntegrationTests(ITestOutputHelper output)
-    {
-        _output = output;
-    }
 
     private static List<string> GetPaths()
     {
@@ -25,7 +19,7 @@ public class AmigaCd32IntegrationTests
     public void Iso9660ParserParsesAmigaCd32Disc()
     {
         var paths = GetPaths();
-        SequentialTestRunner.Run(_output, nameof(Iso9660ParserParsesAmigaCd32Disc), paths, static (path, output) =>
+        SequentialTestRunner.Run(output, nameof(Iso9660ParserParsesAmigaCd32Disc), paths, static (path, output) =>
         {
             var err = ChdFile.Open(path, out var chd);
             Assert.Equal(ChdError.Chderrnone, err);
@@ -72,7 +66,7 @@ public class AmigaCd32IntegrationTests
     public void AmigaCd32ParserParsesAmigaCd32Disc()
     {
         var paths = GetPaths();
-        SequentialTestRunner.Run(_output, nameof(AmigaCd32ParserParsesAmigaCd32Disc), paths, static (path, output) =>
+        SequentialTestRunner.Run(output, nameof(AmigaCd32ParserParsesAmigaCd32Disc), paths, static (path, output) =>
         {
             var err = ChdFile.Open(path, out var chd);
             Assert.Equal(ChdError.Chderrnone, err);
@@ -111,7 +105,7 @@ public class AmigaCd32IntegrationTests
     public void ChdContainerMountAndParseAmigaCd32Disc()
     {
         var paths = GetPaths();
-        SequentialTestRunner.Run(_output, nameof(ChdContainerMountAndParseAmigaCd32Disc), paths,
+        SequentialTestRunner.Run(output, nameof(ChdContainerMountAndParseAmigaCd32Disc), paths,
             static (path, output) =>
             {
                 var container = new ChdContainer(path);

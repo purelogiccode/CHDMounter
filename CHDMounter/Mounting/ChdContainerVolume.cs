@@ -25,9 +25,6 @@ internal sealed class ChdContainerVolume : IDiscVolume
     public ulong VolumeSize => _container.VolumeSize;
 
     /// <inheritdoc />
-    public IReadOnlyList<FileEntry> Entries => _container.Entries;
-
-    /// <inheritdoc />
     public FileEntry? FindFile(string path)
     {
         return _container.FindFile(path);

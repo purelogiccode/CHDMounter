@@ -21,7 +21,7 @@ internal static class WinFspSecurityDescriptor
     ///     The SDDL used for cross-integrity mounts: owner/group BUILTIN\Administrators
     ///     and Full Access for SYSTEM, Administrators and Everyone.
     /// </summary>
-    internal const string Sddl = "O:BAG:BAD:P(A;;FA;;;SY)(A;;FA;;;BA)(A;;FA;;;WD)";
+    private const string Sddl = "O:BAG:BAD:P(A;;FA;;;SY)(A;;FA;;;BA)(A;;FA;;;WD)";
 
     private static byte[]? _cached;
 

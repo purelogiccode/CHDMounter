@@ -47,11 +47,10 @@ internal class LogTextWriter : TextWriter
     protected override void Dispose(bool disposing)
     {
         if (disposing)
-        {
             _originalWriter.Flush();
-            _originalWriter.Dispose();
-        }
 
+        // The wrapped writer is the process console stream and is owned by the runtime;
+        // disposing it here would break Console output after restoring the writer.
         base.Dispose(disposing);
     }
 }

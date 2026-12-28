@@ -1,15 +1,12 @@
+using CHDMounter.Models;
 using CHDMounter.Services;
 
 namespace CHDMounter.Tests.Services;
 
 public class SettingsServiceExtendedTests : IDisposable
 {
-    private readonly string _tempDir;
-
-    public SettingsServiceExtendedTests()
-    {
-        _tempDir = Path.Combine(Path.GetTempPath(), "CHDMounter_Test_" + Guid.NewGuid().ToString("N")[..8]);
-    }
+    private readonly string _tempDir =
+        Path.Combine(Path.GetTempPath(), "CHDMounter_Test_" + Guid.NewGuid().ToString("N")[..8]);
 
     public void Dispose()
     {
@@ -45,7 +42,7 @@ public class SettingsServiceExtendedTests : IDisposable
         var appName = "TestApp_" + Guid.NewGuid().ToString("N")[..8];
         var service = new SettingsService(appName);
 
-        var exception = Record.Exception(() => service.Save());
+        var exception = Record.Exception(service.Save);
         Assert.Null(exception);
     }
 
@@ -62,9 +59,7 @@ public class SettingsServiceExtendedTests : IDisposable
     public void SettingsCanBeModifiedAndSaved()
     {
         var appName = "TestApp_" + Guid.NewGuid().ToString("N")[..8];
-        var service = new SettingsService(appName);
-
-        service.Settings.AutoOpenMountedDrive = false;
+        var service = new SettingsService(appName) { Settings = { AutoOpenMountedDrive = false } };
         service.Save();
 
         Assert.False(service.Settings.AutoOpenMountedDrive);
@@ -74,8 +69,7 @@ public class SettingsServiceExtendedTests : IDisposable
     public void SaveAndLoadRoundTrip()
     {
         var appName = "TestApp_" + Guid.NewGuid().ToString("N")[..8];
-        var service1 = new SettingsService(appName);
-        service1.Settings.AutoOpenMountedDrive = false;
+        var service1 = new SettingsService(appName) { Settings = { AutoOpenMountedDrive = false } };
         service1.Save();
 
         var service2 = new SettingsService(appName);
@@ -172,8 +166,7 @@ public class SettingsServiceExtendedTests : IDisposable
     {
         var appName = "TestApp_" + Guid.NewGuid().ToString("N")[..8];
 
-        var service1 = new SettingsService(appName);
-        service1.Settings.AutoOpenMountedDrive = false;
+        var service1 = new SettingsService(appName) { Settings = { AutoOpenMountedDrive = false } };
         service1.Save();
 
         var service2 = new SettingsService(appName);
@@ -186,12 +179,56 @@ public class SettingsServiceExtendedTests : IDisposable
         var appName1 = "TestApp_A_" + Guid.NewGuid().ToString("N")[..8];
         var appName2 = "TestApp_B_" + Guid.NewGuid().ToString("N")[..8];
 
-        var service1 = new SettingsService(appName1);
-        service1.Settings.AutoOpenMountedDrive = false;
+        var service1 = new SettingsService(appName1) { Settings = { AutoOpenMountedDrive = false } };
         service1.Save();
 
         var service2 = new SettingsService(appName2);
         // Default for a new app should be true
         Assert.True(service2.Settings.AutoOpenMountedDrive);
+
+        try
+        {
+            foreach (var appName in new[] { appName1, appName2 })
+            {
+                var dir = Path.Combine(
+                    Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), appName);
+                if (Directory.Exists(dir)) Directory.Delete(dir, true);
+            }
+        }
+        catch
+        {
+            // cleanup best effort
+        }
+    }
+
+    [Fact]
+    public void SaveNormalizesUnknownMountBackend()
+    {
+        var appName = "TestApp_" + Guid.NewGuid().ToString("N")[..8];
+        var expected = OperatingSystem.IsWindows() ? MountBackend.Dokan : MountBackend.Fuse;
+
+        try
+        {
+            var service = new SettingsService(appName) { Settings = { MountBackend = (MountBackend)99 } };
+            service.Save();
+
+            Assert.Equal(expected, service.Settings.MountBackend);
+
+            var reloaded = new SettingsService(appName);
+            Assert.Equal(expected, reloaded.Settings.MountBackend);
+        }
+        finally
+        {
+            var dir = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), appName);
+            try
+            {
+                if (Directory.Exists(dir)) Directory.Delete(dir, true);
+            }
+            catch
+            {
+                // cleanup best effort
+            }
+        }
     }
 }

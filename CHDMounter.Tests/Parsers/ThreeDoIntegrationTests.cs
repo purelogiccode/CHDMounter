@@ -7,14 +7,8 @@ using Xunit.Abstractions;
 
 namespace CHDMounter.Tests.Parsers;
 
-public class ThreeDoIntegrationTests
+public class ThreeDoIntegrationTests(ITestOutputHelper output)
 {
-    private readonly ITestOutputHelper _output;
-
-    public ThreeDoIntegrationTests(ITestOutputHelper output)
-    {
-        _output = output;
-    }
 
     private static List<string> GetPaths()
     {
@@ -25,7 +19,7 @@ public class ThreeDoIntegrationTests
     public void ThreeDoParserParsesThreeDoDisc()
     {
         var paths = GetPaths();
-        SequentialTestRunner.Run(_output, nameof(ThreeDoParserParsesThreeDoDisc), paths, static (path, output) =>
+        SequentialTestRunner.Run(output, nameof(ThreeDoParserParsesThreeDoDisc), paths, static (path, output) =>
         {
             var err = ChdFile.Open(path, out var chd);
             Assert.Equal(ChdError.Chderrnone, err);
@@ -72,7 +66,7 @@ public class ThreeDoIntegrationTests
     public void ThreeDoConsoleParserParsesThreeDoDisc()
     {
         var paths = GetPaths();
-        SequentialTestRunner.Run(_output, nameof(ThreeDoConsoleParserParsesThreeDoDisc), paths, static (path, output) =>
+        SequentialTestRunner.Run(output, nameof(ThreeDoConsoleParserParsesThreeDoDisc), paths, static (path, output) =>
         {
             var err = ChdFile.Open(path, out var chd);
             Assert.Equal(ChdError.Chderrnone, err);
@@ -111,7 +105,7 @@ public class ThreeDoIntegrationTests
     public void ChdContainerMountAndParseThreeDoDisc()
     {
         var paths = GetPaths();
-        SequentialTestRunner.Run(_output, nameof(ChdContainerMountAndParseThreeDoDisc), paths, static (path, output) =>
+        SequentialTestRunner.Run(output, nameof(ChdContainerMountAndParseThreeDoDisc), paths, static (path, output) =>
         {
             var container = new ChdContainer(path);
             try
@@ -146,7 +140,7 @@ public class ThreeDoIntegrationTests
     public void BulkParseAllThreeDoDiscs()
     {
         var paths = GetPaths();
-        SequentialTestRunner.Run(_output, nameof(BulkParseAllThreeDoDiscs), paths, static (path, output) =>
+        SequentialTestRunner.Run(output, nameof(BulkParseAllThreeDoDiscs), paths, static (path, output) =>
         {
             var err = ChdFile.Open(path, out var chd);
             Assert.Equal(ChdError.Chderrnone, err);
@@ -187,7 +181,7 @@ public class ThreeDoIntegrationTests
     public void M2DiscPaserDiagnostic()
     {
         var paths = GetPaths();
-        SequentialTestRunner.Run(_output, nameof(M2DiscPaserDiagnostic), paths, static (path, output) =>
+        SequentialTestRunner.Run(output, nameof(M2DiscPaserDiagnostic), paths, static (path, output) =>
         {
             var err = ChdFile.Open(path, out var chd);
             Assert.Equal(ChdError.Chderrnone, err);

@@ -72,6 +72,43 @@ public class MountPathHelperTests
         Assert.Equal("CHD (2)", Path.GetFileName(candidates[1]));
     }
 
+    [Fact]
+    public void BuildFolderMountCandidatesDoesNotEscapeMountBaseDirectory()
+    {
+        foreach (var name in new[] { "..", ".", " ... ", "trailing. " })
+        {
+            var candidates = MountPathHelper.BuildFolderMountCandidates($@"C:\games\{name}.chd");
+
+            Assert.All(candidates, candidate =>
+            {
+                var fileName = Path.GetFileName(candidate);
+                Assert.False(string.IsNullOrEmpty(fileName));
+                Assert.False(string.Equals(fileName, ".", StringComparison.Ordinal));
+                Assert.False(string.Equals(fileName, "..", StringComparison.Ordinal));
+                Assert.EndsWith(fileName, candidate, StringComparison.Ordinal);
+                Assert.StartsWith(MountPathHelper.MountBaseDirectory, candidate, StringComparison.Ordinal);
+                Assert.DoesNotContain($"{Path.DirectorySeparatorChar}..{Path.DirectorySeparatorChar}", candidate, StringComparison.Ordinal);
+            });
+        }
+    }
+
+    [Fact]
+    public void BuildFolderMountCandidatesAvoidsReservedWindowsDeviceNames()
+    {
+        if (!OperatingSystem.IsWindows())
+            return;
+
+        var candidates = MountPathHelper.BuildFolderMountCandidates(@"C:\games\CON.chd");
+
+        var invalid = Path.GetInvalidFileNameChars();
+        Assert.All(candidates, candidate =>
+        {
+            var name = Path.GetFileName(candidate);
+            Assert.False(name.Equals("CON", StringComparison.OrdinalIgnoreCase));
+            Assert.DoesNotContain(name, c => invalid.Contains(c));
+        });
+    }
+
     // --- EnsureFolderMountPoint ---
 
     [Fact]

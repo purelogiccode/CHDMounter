@@ -8,14 +8,8 @@ using Xunit.Abstractions;
 
 namespace CHDMounter.Tests.Parsers;
 
-public class Ps3IntegrationTests
+public class Ps3IntegrationTests(ITestOutputHelper testOutput)
 {
-    private readonly ITestOutputHelper _output;
-
-    public Ps3IntegrationTests(ITestOutputHelper output)
-    {
-        _output = output;
-    }
 
     private static List<string> GetPaths()
     {
@@ -27,7 +21,7 @@ public class Ps3IntegrationTests
     public void UdfParserParsesPs3Disc()
     {
         var paths = GetPaths();
-        SequentialTestRunner.Run(_output, nameof(UdfParserParsesPs3Disc), paths, static (path, output) =>
+        SequentialTestRunner.Run(testOutput, nameof(UdfParserParsesPs3Disc), paths, static (path, output) =>
         {
             var err = ChdFile.Open(path, out var chd);
             Assert.Equal(ChdError.Chderrnone, err);
@@ -68,7 +62,7 @@ public class Ps3IntegrationTests
     public void Iso9660BridgeParsesPs3Disc()
     {
         var paths = GetPaths();
-        SequentialTestRunner.Run(_output, nameof(Iso9660BridgeParsesPs3Disc), paths, static (path, output) =>
+        SequentialTestRunner.Run(testOutput, nameof(Iso9660BridgeParsesPs3Disc), paths, static (path, output) =>
         {
             var err = ChdFile.Open(path, out var chd);
             Assert.Equal(ChdError.Chderrnone, err);
@@ -108,7 +102,7 @@ public class Ps3IntegrationTests
     public void PlayStation3ParserParsesPs3Disc()
     {
         var paths = GetPaths();
-        SequentialTestRunner.Run(_output, nameof(PlayStation3ParserParsesPs3Disc), paths, static (path, output) =>
+        SequentialTestRunner.Run(testOutput, nameof(PlayStation3ParserParsesPs3Disc), paths, static (path, output) =>
         {
             var err = ChdFile.Open(path, out var chd);
             Assert.Equal(ChdError.Chderrnone, err);
@@ -146,7 +140,7 @@ public class Ps3IntegrationTests
     public void ChdContainerMountAndParsePs3Disc()
     {
         var paths = GetPaths();
-        SequentialTestRunner.Run(_output, nameof(ChdContainerMountAndParsePs3Disc), paths, static (path, output) =>
+        SequentialTestRunner.Run(testOutput, nameof(ChdContainerMountAndParsePs3Disc), paths, static (path, output) =>
         {
             var container = new ChdContainer(path);
             try
@@ -203,7 +197,7 @@ public class Ps3IntegrationTests
     public void ChdContentsMatchOriginalIso()
     {
         var paths = GetPaths();
-        SequentialTestRunner.Run(_output, nameof(ChdContentsMatchOriginalIso), paths, (path, output) =>
+        SequentialTestRunner.Run(testOutput, nameof(ChdContentsMatchOriginalIso), paths, (path, output) =>
         {
             var container = new ChdContainer(path);
             try
@@ -285,7 +279,7 @@ public class Ps3IntegrationTests
         iso.ReadExactly(isoBuf, 0, n);
 
         Assert.True(chdBuf.AsSpan().SequenceEqual(isoBuf), $"Data mismatch in head of {entry.FullPath}");
-        _output.WriteLine(
+        testOutput.WriteLine(
             $"OK head {n,6} bytes  {entry.FullPath}  (LBA {ext.Lba}, size {entry.Size:N0}, extents {entry.Extents.Count})");
     }
 
@@ -305,7 +299,7 @@ public class Ps3IntegrationTests
         iso.ReadExactly(isoBuf, 2048, 2048);
 
         Assert.True(chdBuf.AsSpan().SequenceEqual(isoBuf), $"Data mismatch at extent boundary of {entry.FullPath}");
-        _output.WriteLine(
+        testOutput.WriteLine(
             $"OK extent boundary  {entry.FullPath}  (ext0 {ext0.Size:N0} @ {ext0.Lba} -> ext1 @ {ext1.Lba})");
     }
 

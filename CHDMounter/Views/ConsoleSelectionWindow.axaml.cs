@@ -12,6 +12,7 @@ public partial class ConsoleSelectionWindow : Window
     /// <summary>
     ///     Initializes a new instance of the <see cref="ConsoleSelectionWindow" /> class.
     /// </summary>
+    // ReSharper disable once MemberCanBePrivate.Global
     public ConsoleSelectionWindow()
     {
         InitializeComponent();

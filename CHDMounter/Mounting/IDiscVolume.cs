@@ -13,9 +13,6 @@ internal interface IDiscVolume : IDisposable
     /// <summary>Gets the total size of the disc image in bytes.</summary>
     ulong VolumeSize { get; }
 
-    /// <summary>Gets all entries in the volume.</summary>
-    IReadOnlyList<FileEntry> Entries { get; }
-
     /// <summary>Finds an entry by its container path.</summary>
     /// <param name="path">The path to search for.</param>
     /// <returns>The matching entry, or <c>null</c> when it does not exist.</returns>
